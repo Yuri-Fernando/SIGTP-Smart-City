@@ -1,0 +1,10 @@
+id,tipo,fonte,periodo,caminho_local,estado,licenca_ou_restricao,observacao
+SPTRANS_RIA_2025,observado,SPTrans Relatorio Integrado da Administracao,2025,datasets/observed/sptrans_indicators_2023_2025.csv,valores_transcritos_com_fonte,consultar_termos_site,"NÃO e GTFS; valores agregados, nao recalculados"
+SPTRANS_RIA_2024,observado,SPTrans Relatorio Integrado da Administracao,2024,datasets/observed/sptrans_indicators_2023_2025.csv,valores_transcritos_com_fonte,consultar_termos_site,indicador IPTC
+SPTRANS_RIA_2023,observado,SPTrans Relatorio Integrado da Administracao,2023,datasets/observed/sptrans_indicators_2023_2025.csv,valores_transcritos_com_fonte,consultar_termos_site,indicador IPTC
+SIGTP_DEMO_2026,sintetico,gerado_pelo_projeto,2026,datasets/demo/,incluido,original_projeto,coordenadas e populacao inventadas
+GTFS_EXTERNO,externo,Agencia de transporte ou fornecedor autorizado,variavel,nao_incluido,baixar_e_validar,verificar_redistribuicao,CLI import_gtfs com SHA-256
+IBGE_2022,candidato,IBGE Censo e malhas setoriais,2022,nao_incluido,licenca_e_versao_a_conferir,consultar_termos,extrair municipios e juntar por codigo
+GEOSAMPA,candidato,GeoSampa dados territoriais,variavel,nao_incluido,licenca_a_conferir,consultar_termos,malha caminhavel precisa validacao
+SPTRANS_OLHOVIVO,candidato,SPTrans API Olho Vivo,tempo_real,nao_incluido,token_pessoal_obrigatorio,seguir_termos,nao distribuir credenciais
+OSM,candidato,OpenStreetMap ODbL,variavel,nao_incluido,ODbL_atribuicao_e_compartilhamento_conforme_aplicavel,nao usar tile server publico para alta carga

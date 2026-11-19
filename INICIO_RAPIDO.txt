@@ -1,0 +1,25 @@
+SIGTP SMART CITY — PRIMEIRA EXECUÇÃO
+
+Abra o PowerShell na pasta que contém o README.md e execute:
+
+   python -m pip install -r backend/requirements-dev.txt
+   python -m pytest -q
+   python scripts/generate_demo_data.py
+   python scripts/build_demo_gtfs.py
+   python scripts/import_gtfs.py datasets/demo/demo_gtfs_original_sintetico.zip --source "Teste sintético original" --license-status confirmed_redistributable
+   python -m uvicorn sigtp.api:app --app-dir backend --host 127.0.0.1 --port 8000
+
+Abra no navegador:
+
+   http://127.0.0.1:8000
+   http://127.0.0.1:8000/docs
+   http://127.0.0.1:8000/openapi.json
+
+Em Programação GTFS, selecione o ZIP sintético e consulte 18/11/2026 às 06h.
+Em Análise espacial, altere o raio e simule uma parada.
+O mapa e a população do laboratório são fictícios. Os cartões SPTrans
+mostram agregados publicados com a fonte e o período de referência.
+
+Para método e próximos incrementos, consulte docs/03_METODOS_INDICADORES.md
+e docs/09_EVOLUCAO_PRODUTO.md. O registro de execução está em
+VERIFICACAO_AMBIENTE.md.

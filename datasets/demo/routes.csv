@@ -1,0 +1,5 @@
+route_id,route_short_name,route_long_name,route_type
+R01,EX-101,Exemplo Norte–Centro,3
+R02,EX-202,Exemplo Sul–Centro,3
+R03,EX-303,Exemplo Leste–Oeste,3
+R04,EX-404,Exemplo Periferia–Centro,3

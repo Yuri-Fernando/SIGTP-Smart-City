@@ -1,0 +1,17 @@
+trip_id,route_id,service_id,trip_headsign,direction_id
+TR01-01,R01,WD,Exemplo Norte–Centro,0
+TR01-02,R01,WD,Exemplo Norte–Centro,0
+TR01-03,R01,WD,Exemplo Norte–Centro,0
+TR01-04,R01,WD,Exemplo Norte–Centro,0
+TR02-01,R02,WD,Exemplo Sul–Centro,0
+TR02-02,R02,WD,Exemplo Sul–Centro,0
+TR02-03,R02,WD,Exemplo Sul–Centro,0
+TR02-04,R02,WD,Exemplo Sul–Centro,0
+TR03-01,R03,WD,Exemplo Leste–Oeste,0
+TR03-02,R03,WD,Exemplo Leste–Oeste,0
+TR03-03,R03,WD,Exemplo Leste–Oeste,0
+TR03-04,R03,WD,Exemplo Leste–Oeste,0
+TR04-01,R04,WD,Exemplo Periferia–Centro,0
+TR04-02,R04,WD,Exemplo Periferia–Centro,0
+TR04-03,R04,WD,Exemplo Periferia–Centro,0
+TR04-04,R04,WD,Exemplo Periferia–Centro,0

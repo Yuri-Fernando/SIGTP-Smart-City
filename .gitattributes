@@ -1,0 +1,2 @@
+# Preserve byte-for-byte checksums, generated fixture data and Leaflet integrity.
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

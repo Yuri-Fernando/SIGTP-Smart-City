@@ -1,0 +1,12 @@
+processo_id,processo,estado_prototipo
+P01,Delimitar território e governança,Conceitual
+P02,Cadastrar e validar rede,Parcial
+P03,Planejar oferta,Parcial
+P04,Registrar execução,Conceitual
+P05,Validar e conciliar,Parcial
+P06,Calcular indicadores,Parcial
+P07,Receber demandas,Conceitual
+P08,Priorizar ações,Conceitual
+P09,Executar intervenção,Conceitual
+P10,Reavaliar,Conceitual
+P11,Publicar e prestar contas,Parcial

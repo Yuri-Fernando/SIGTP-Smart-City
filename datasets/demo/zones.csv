@@ -1,0 +1,9 @@
+zone_id,zone_name,population,representative_lat,representative_lon,population_year,evidence
+Z01,Zona Fictícia Alpha,2100,-23.5486,-46.637,2026,synthetic
+Z02,Zona Fictícia Beta,1400,-23.5445,-46.637,2026,synthetic
+Z03,Zona Fictícia Gamma,1700,-23.554,-46.6358,2026,synthetic
+Z04,Zona Fictícia Delta,900,-23.551,-46.628,2026,synthetic
+Z05,Zona Fictícia Epsilon,800,-23.546,-46.647,2026,synthetic
+Z06,Zona Fictícia Zeta,1100,-23.558,-46.649,2026,synthetic
+Z07,Zona Fictícia Eta,1300,-23.539,-46.6505,2026,synthetic
+Z08,Zona Fictícia Theta,1500,-23.5506,-46.622,2026,synthetic

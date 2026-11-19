@@ -1,0 +1,10 @@
+stop_id,stop_name,lat,lon,wheelchair_boarding
+S01,Ponto Fictício Central A,-23.549,-46.637,1
+S02,Ponto Fictício Central B,-23.549,-46.632,1
+S03,Ponto Fictício Norte,-23.544,-46.636,0
+S04,Ponto Fictício Sul,-23.555,-46.636,1
+S05,Ponto Fictício Leste,-23.5505,-46.6275,0
+S06,Ponto Fictício Oeste,-23.5505,-46.645,1
+S07,Ponto Fictício Norte Distante,-23.5402,-46.64,0
+S08,Ponto Fictício Sul Distante,-23.559,-46.638,0
+S09,Ponto Fictício Leste Distante,-23.552,-46.622,0

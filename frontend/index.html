@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="description" content="SIGTP — Plataforma de inteligência em mobilidade urbana. Protótipo acadêmico ODS 11.2."/>
+  <title>SIGTP / Mobilidade Urbana</title>
+  <link rel="icon" href="data:,"/>
+  <link href="/static/vendor/leaflet/leaflet.css" rel="stylesheet" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link href="/static/style.css" rel="stylesheet"/>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brandmark">S<span>·</span></div><div><b>SIGTP</b><small>URBAN INTELLIGENCE</small></div></div>
+      <div class="nav-label">PLATAFORMA</div>
+      <nav><button class="nav active" data-tab="overview" aria-current="page"><span>◫</span> Painel executivo</button><button class="nav" data-tab="mapview"><span>◎</span> Análise espacial</button><button class="nav" data-tab="schedule"><span aria-hidden="true">◷</span> Programação GTFS</button><button class="nav" data-tab="quality"><span>≡</span> Qualidade de dados</button><button class="nav" data-tab="trace"><span>⌘</span> Rastreabilidade</button></nav>
+      <div class="side-spacer"></div>
+      <div class="sidebar-note"><div class="statusdot"></div><b>PROTÓTIPO DE PESQUISA</b><p>ODS 11 · Meta 11.2</p><small>Dados oficiais agregados + ambiente operacional demonstrativo sintético</small></div>
+      <div class="sidebar-footer">UFSCar · Curso de Cidades Inteligentes<br>Base técnica independente · v0.2</div>
+    </aside>
+    <main>
+      <header class="header"><div><p class="breadcrumb">PLATAFORMA / <span id="crumb">VISÃO GERAL</span></p><h1 id="pageTitle">Inteligência para mobilidade urbana</h1><p class="subtitle" id="pageDesc">Evidências públicas de São Paulo e um laboratório de modelagem operacional.</p></div><div class="header-meta"><span class="pill">ODS 11.2</span><span class="pill muted">São Paulo · SP</span></div></header>
+      <div class="notice">Os cartões SPTrans exibem valores publicados. A análise espacial usa <strong>dados 100% sintéticos</strong>. A seção GTFS identifica a origem de cada feed e mostra sua programação.</div>
+      <section class="tab active" id="overview">
+        <div class="eyebrow">LINHA DE BASE DOCUMENTAL · SPTRANS</div>
+        <div class="kpis" id="realKpis"><div class="loading">Carregando indicadores...</div></div>
+        <div class="split">
+          <article class="panel"><div class="panelhead"><div><h2>Evolução histórica</h2><p>Atendimento diurno / referência reportada</p></div><span class="tag">SPTrans · dados secundários</span></div><div class="trend" id="history"></div><p class="footnote">A metodologia foi atualizada em 2025; diferenças entre períodos não devem ser interpretadas como impacto causal ou série estritamente homogênea.</p></article>
+          <article class="panel"><div class="panelhead"><div><h2>Diferença entre métricas</h2><p>O que cada uma realmente mede</p></div></div><div class="metric-explain"><b>Proximidade espacial</b><p>Morador a até 300 m em linha reta de ponto da rede diurna, conforme SPTrans.</p></div><div class="metric-explain"><b>Acesso a empregos</b><p>Percentual médio de empregos formais alcançáveis em até 60 minutos por transporte público.</p></div><div class="metric-explain"><b>ODS 11.2.1</b><p>Exige metodologia harmonizada, distância caminhável e desagregações populacionais; <strong>não calculado</strong> aqui.</p></div></article>
+        </div>
+        <article class="panel"><div class="panelhead"><div><h2>Camadas de implementação</h2><p>O que foi de fato entregue no repositório</p></div></div><div class="steps"><div><b>01</b><h3>Dados e procedência</h3><p>Metadados, CSV real de indicadores publicados e fixtures sintéticas.</p></div><div><b>02</b><h3>API operacional</h3><p>FastAPI, SQLite, importador GTFS local e contratos de consulta.</p></div><div><b>03</b><h3>Análise GIS proxy</h3><p>Distância geodésica centróide–ponto e cenários geométricos de inclusão.</p></div><div><b>04</b><h3>Próximas fases</h3><p>Malha caminhável, polígonos IBGE, GTFS real e governança institucional.</p></div></div></article>
+      </section>
+      <section class="tab" id="mapview"><div class="lab-head"><div><div class="eyebrow">LABORATÓRIO · DADOS INVENTADOS</div><h2>Rede fictícia e cobertura geométrica</h2><p>Explore o efeito de novos pontos sem confundir simulação com transporte real.</p></div><div class="controls"><label>Raio de teste <select id="radius"><option value="300">300 m</option><option value="500" selected>500 m</option><option value="800">800 m</option><option value="1000">1.000 m</option></select></label><button id="scenarioMode" class="action" aria-pressed="false">Simular novo ponto</button><button id="resetScenario" class="action ghost">Limpar</button></div></div><div class="mapgrid"><div class="map-wrap"><div id="map" aria-label="Mapa esquemático da rede sintética"></div><div id="mapOverlay">DADOS FICTÍCIOS · SEM MAPA BASE</div></div><div class="labside"><div class="labbox"><div class="mini-label">COBERTURA PROXY POR CENTRÓIDE</div><strong id="proxyMetric">—</strong><small>População inventada a até <span id="radiusLabel">500</span> m de um ponto inventado</small><div id="proxyBar" class="progress"><span></span></div></div><div class="labbox"><h3>Simulação contrafactual</h3><p id="scenarioHelp">Ative “Simular novo ponto” e clique no mapa para testar a diferença puramente geométrica.</p><div id="scenarioResult" role="status"></div></div><div class="labbox"><h3>Linhas de demonstração</h3><div id="routes"></div></div></div></div><p class="footnote">As coordenadas ilustrativas usam a região central de São Paulo apenas para teste de geocálculo. Nenhum ponto/linha/viagem foi validado como real. O desenho das linhas no mapa é uma conexão visual entre pontos, não geometria viária.</p></section>
+      <section class="tab" id="schedule">
+        <div class="eyebrow">GTFS SCHEDULE · CONSULTA LOCAL</div>
+        <article class="panel">
+          <h2>Programação por fonte</h2>
+          <p class="footnote">Selecione um feed para consultar rede e passagens planejadas. Horários a partir de 24:00 pertencem ao dia de serviço selecionado.</p>
+          <div class="field"><label for="feedSelect">Feed</label><select id="feedSelect"><option>Carregando feeds…</option></select></div>
+          <p id="feedStatus" class="footnote" role="status"></p>
+          <dl id="feedMeta" class="feed-meta"></dl>
+          <div id="feedQuality" class="qualitygrid"></div>
+        </article>
+        <article class="panel" id="feedNetwork" hidden>
+          <form id="feedForm" class="feed-controls">
+            <div class="field">
+              <label for="feedView">Consulta</label>
+              <select id="feedView">
+                <option value="departures">Passagens programadas</option>
+                <option value="routes">Rotas</option>
+                <option value="stops">Paradas</option>
+              </select>
+            </div>
+            <div class="field" id="feedDateField"><label for="feedDate">Dia de serviço</label><input id="feedDate" type="date" required></div>
+            <div class="field" id="feedHourField"><label for="feedHour">Hora GTFS</label><input id="feedHour" type="number" min="0" max="99" value="6" required></div>
+            <button class="action" type="submit">Consultar</button>
+          </form>
+          <p id="feedResultStatus" class="footnote" role="status"></p>
+          <div class="tablewrap"><table aria-label="Resultados GTFS"><thead id="feedTableHead"></thead><tbody id="feedTableBody"></tbody></table></div>
+          <div class="feed-pagination" id="feedPagination" hidden>
+            <button class="action ghost" id="feedPrev" type="button">Anterior</button>
+            <button class="action ghost" id="feedNext" type="button">Próxima</button>
+          </div>
+        </article>
+      </section>
+      <section class="tab" id="quality"><div class="eyebrow">DATA QUALITY / QA</div><div class="split"><article class="panel"><h2>Inventário operacional demonstrativo</h2><div id="qualityKpis" class="qualitygrid"></div><p class="footnote">Métricas calculadas sobre o banco sintético carregado no bootstrap.</p></article><article class="panel"><h2>Etapas de confiabilidade</h2><div class="checkline"><b>✓</b> Foreign keys e integridade referencial do banco</div><div class="checkline"><b>✓</b> Importação de ZIP GTFS sem extração insegura</div><div class="checkline"><b>✓</b> Dados observados separados de dados sintéticos</div><div class="checkline warning"><b>!</b> Falta ingestão da base populacional real do IBGE</div><div class="checkline warning"><b>!</b> Falta rede caminhável auditada</div><div class="checkline warning"><b>!</b> Falta GPS e execução observada para pontualidade</div></article></div><article class="panel"><h2>Limites de validade</h2><ul id="limits"></ul></article></section>
+      <section class="tab" id="trace"><div class="eyebrow">REQUISITOS → PROCESSOS → ENTIDADES</div><article class="panel"><div class="panelhead"><div><h2>Matriz de perguntas gerenciais</h2><p>12 perguntas acadêmicas, suas fontes e limites</p></div><span class="tag">Q01–Q12</span></div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Pergunta</th><th>Processos</th><th>Condição/limitação</th></tr></thead><tbody id="questions"></tbody></table></div></article><article class="panel"><h2>Ciclo de processos P01–P11</h2><div class="processlist" id="processes"></div></article></section>
+      <footer><span>SIGTP · protótipo independente (não oficial)</span><span>Dados: SPTrans · GTFS (referência) · Demo sintética · <a href="/docs" target="_blank" rel="noreferrer">OpenAPI</a></span></footer>
+    </main>
+  </div>
+  <script src="/static/vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+  <script src="/static/schedule.js"></script>
+</body>
+</html>

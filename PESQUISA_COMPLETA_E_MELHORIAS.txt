@@ -1,0 +1,515 @@
+SIGTP SMART CITY — DOS OBJETIVOS DO ODS 11.2 A UMA PLATAFORMA TÉCNICA
+PESQUISA, FONTES, DIAGNÓSTICO, MELHORIAS E GUIA DE CONTINUAÇÃO
+Autor acadêmico: Yuri Fernando Dubbern
+Projeto-base: Cidades Inteligentes / UFSCar — ODS 11 / Meta 11.2
+Data do registro de pesquisa: 18 de novembro de 2026
+Estado do código: protótipo de engenharia executável v0.1; NÃO sistema municipal implantado.
+
+==========================================================================
+0. LEIA ISTO ANTES DE REUTILIZAR O CÓDIGO
+==========================================================================
+
+Este pacote tem três categorias de informação que NUNCA devem ser confundidas:
+
+A) EVIDÊNCIA PÚBLICA REAL, DE FONTE SECUNDÁRIA. São números divulgados
+   nos Relatórios Integrados da Administração da SPTrans 2023, 2024 e 2025.
+   Eles foram transcritos com fonte e método identificados, não recalculados
+   a partir de dados brutos. Um valor publicado não é prova de causalidade.
+
+B) SISTEMA DE DEMONSTRAÇÃO INVENTADO. Rotas EX-101, EX-202, EX-303, EX-404,
+   paradas S01–S09, zonas Z01–Z08, população de teste e horários de 2026
+   foram criados apenas para demonstrar backend, mapa, relações e cálculo.
+   Esses elementos NÃO são dados reais da SPTrans, mesmo quando as
+   coordenadas de teste ficam no espaço geográfico de São Paulo.
+
+C) FONTES FUTURAS: GTFS oficial/licenciado, IBGE, GeoSampa, OpenStreetMap,
+   API Olho Vivo. Essas fontes são candidatas e NÃO estão baixadas nem
+   integradas nesta entrega. Um importador local foi implementado para que
+   você as integre depois, com autorização, controle de versão e validação.
+
+Usar valor A na base B ou chamar C de integrado é erro metodológico grave.
+
+==========================================================================
+1. MOTIVAÇÃO, HIPÓTESE E ESCOPO
+==========================================================================
+
+Problema: acesso a transporte não é somente existência de paradas. Uma
+cidade pode apresentar alta cobertura em linha reta e baixa acessibilidade
+às oportunidades por causa de frequência, trajeto caminhável, integração,
+segurança, custo e distribuição espacial dos serviços.
+
+Recorte institucional escolhido na 3ª fase: Município de São Paulo (SP),
+transporte público urbano por ônibus, usando a SPTrans como fonte de dados
+públicos para estudo documental. NÃO afirmar parceria ou aprovação formal
+pela SPTrans. O sistema é um protótipo independente, voltado a demonstrar
+processos, informações e futura avaliação baseada em dados.
+
+ODS 11: Cidades e Comunidades Sustentáveis.
+Meta 11.2: transporte seguro, acessível, sustentável e economicamente viável,
+com atenção a grupos vulneráveis. Projeto específico: processos, dados,
+indicadores, mapas e gerenciamento de intervenções na rede de ônibus.
+
+Fora do escopo do MVP: manutenção de frota, cadastro biométrico de
+passageiros, histórico nominal de viagens, cobrança financeira, controle
+semafórico, redes ferroviárias como sistema gerenciado, gestão de contratos
+completos e monitoramento GPS real não autorizado.
+
+Pergunta de engenharia: que dados são necessários, que processo os produz,
+que medida é possível calcular, que decisão é apoiada e que incerteza
+impede uma conclusão? O professor pediu precisamente a ligação entre
+processos, classes, associações, informações e linha de base real.
+
+==========================================================================
+2. FONTES EFETIVAMENTE PESQUISADAS EM 18/11/2026
+==========================================================================
+
+[SPTRANS 2025 — FONTE PRIMÁRIA DA PUBLICAÇÃO DO INDICADOR]
+URL: https://www.sptrans.com.br/relatorio-integrado-da-administracao-2025/
+Localização temática: PLANEJAMENTO DO TRANSPORTE COLETIVO, Índice de
+Permeabilidade do Transporte Coletivo — seção Atendimento da Rede Diurna,
+Atendimento da Rede Noturna, Intervalo Médio BC/PM, Acesso a Empregos e
+Ocupação Média dos Veículos.
+Fatos verificados no texto da página oficial em 18/11/2026:
+* Atendimento da rede DIURNA, novembro/2025: 95,9% da população reside
+  a até 300 metros em linha reta de ponto da rede diurna.
+* Sumário de abrangência da mesma publicação: 95,91%, número exibido com
+  duas casas. Na base do projeto utiliza-se 95,9% como arredondamento da
+  seção técnica, sem criar série distinta para 95,91%.
+* Atendimento da rede NOTURNA, novembro/2025: 65,3% conforme seção.
+  O texto descreve cobertura da malha viária atendida por linhas da
+  madrugada; verificar o universo preciso em qualquer comparação.
+* Acesso a empregos, novembro/2025: média municipal de 20,2% de empregos
+  formais acessíveis em até 60 minutos de transporte público. A medição
+  considera matrizes entre hexágonos de aproximadamente 0,24 km² e
+  distâncias/tempos na rede de transporte, conforme o relatório.
+* Intervalo médio BC/PM 2025: 11 minutos e 54 segundos em horário de
+  pico entre veículos da mesma linha nos pontos, metodologia SPTrans.
+* Ocupação média BC/PM, novembro/2025: 1,31 passageiros em pé por m²,
+  com recorte e ponderação próprios.
+* Importante: o IPTC teve atualização metodológica de ponderação pela
+  população residente dos distritos e base no grid estatístico IBGE;
+  diferenças de 2024 para 2025 não são automaticamente ganhos causais.
+* Relatório também menciona fiscalização, eletrificação e outros temas.
+  Nada disso autoriza atribuir esses dados ao nosso código como se fosse
+  um sensor integrado.
+
+[SPTRANS 2024]
+URL: https://www.sptrans.com.br/relatorio-integrado-da-administracao-2024/
+Seção técnica Atendimento da Rede Diurna: novembro/2024 = 95,2% a
+300m em linha reta, segundo texto da seção. Distritos Marsilac 31%,
+Parelheiros 79%; contexto inclui áreas rurais e de proteção de mananciais.
+Seção Atendimento da Rede Noturna: 65,9% na passagem específica de
+novembro/2024; outra passagem do mesmo relatório informa 65,8% em
+contexto de cobertura da malha viária. Não usar um como substituto do outro
+sem conferir protocolo, período e denominador.
+Outros trechos do relatório trazem 95,9% em uma apresentação de atendimento,
+que NÃO deve ser misturada sem verificar se a definição coincide com o
+índice diurno IPTC de 95,2%.
+
+[SPTRANS 2023]
+URL: https://www.sptrans.com.br/relatorio-integrado-da-administracao-2023/
+Seção técnica Atendimento da Rede Diurna: novembro/2023 = 95,7% a
+300m euclidianos. Atendimento da Rede Noturna = 65,1%. Região de Marsilac
+com 31% e Parelheiros com 78% mencionadas em contexto da rede diurna.
+
+[API OFICIAL OLHO VIVO — V2.1]
+Documentação: https://www.sptrans.com.br/desenvolvedores/api-do-olho-vivo-guia-de-referencia/documentacao-api/
+Página de registro: https://www.sptrans.com.br/desenvolvedores/api-do-olho-vivo-guia-de-referencia/
+Descrição: API da SPTrans para consulta de dados de operação/posição da
+frota de ônibus. Requer chave individual por aplicação e autenticação.
+Pendente: registrar usuário, conferir termos e limites, obter autorização
+quando necessária e criar coleta observacional com credenciais locais.
+Não foi chamada nesta geração, não há token, nem telemetria capturada.
+
+[PADRÃO GTFS SCHEDULE]
+Documentação oficial: https://gtfs.org/documentation/schedule/reference/
+Arquivos principais: agency.txt, routes.txt, stops.txt, trips.txt,
+stop_times.txt; calendar.txt e/ou calendar_dates.txt; opcionais e
+condicionais: shapes, frequencies, transfers, pathways, fare_rules etc.
+Feeder/operadora deve publicar data de validade do serviço e descrever
+corretamente o calendário. GTFS admite horas >24:00 para viagens que
+continuam após a meia-noite relativa ao dia de serviço. GTFS Schedule
+expressa oferta PLANEJADA, não garante execução real.
+
+[ONDE LOCALIZAR GTFS SPTRANS]
+Catálogo Transitland: https://www.transit.land/data/feeds/f-6gy-sptrans
+Página de pesquisa consultada apresenta histórico de arquivos SPTrans
+com versões, mas catálogos de terceiros NÃO são confirmação automática
+sobre licença, atualidade, compatibilidade ou direito de rehosting.
+O ZIP real NÃO foi incorporado ao pacote; o importador CLI foi entregue
+para receber arquivo verificado e autorizado por você.
+
+[IBGE — CENSO 2022]
+https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html
+https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/26565-grade-estatistica.html
+Dados demográficos, setores e malhas de referência. A granulação e a
+publicação de atributos podem variar. Para relatórios corretos, guardar
+códigos oficiais de setor, ano, versão da malha, fonte da população,
+tratamento de setores pouco povoados e nível de divulgação permitido.
+
+[GEOSAMPA]
+https://novogeosampa.prefeitura.sp.gov.br/
+https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/resources/datasets/008874e3-7c69-4f09-b5fb-432f26c57da7
+Portal e catálogo oficial de camadas geográficas do município de São Paulo,
+incluindo setorização censitária e outras informações territoriais.
+Verificar datum, SRID, versão, atualização e licença de cada camada antes
+de importar; presença de uma camada não prova cobertura completa de
+calçadas nem de acessibilidade universal.
+
+[OPENSTREETMAP]
+https://www.openstreetmap.org/copyright
+OSM ODbL. Requer atribuição e observância das obrigações aplicáveis para
+bases derivadas. A política de tiles públicos não permite tratar seu
+servidor como backend cartográfico de alta carga comercial.
+A rede de caminhos de pedestre precisa de análise de qualidade.
+
+[ODS 11 E INDICADOR 11.2.1]
+ONU: https://sdgs.un.org/goals/goal11
+UN-Habitat: https://unhabitat.org/11-2-transport-system
+Metadados da ONU: https://unstats.un.org/sdgs/metadata/?Goal=11&Target=11.2
+Metadados UN-Habitat PDF: https://unhabitat.org/sites/default/files/2020/11/metadata_on_sdg_indicator_11.2.1_2020_1.pdf
+A avaliação de transporte conveniente considera distâncias em rede
+caminhável para paradas de baixa capacidade como ônibus (usualmente
+500 m) e sistemas de alta capacidade (usualmente 1 km), conforme versão
+vigente, além de procedimentos sobre oferta e desagregações por sexo,
+idade e pessoas com deficiência. Não concluir que raio euclidiano de
+500m por centróide implementa automaticamente a metodologia oficial.
+
+[NASA — OPÇÃO COMPARATIVA EXPLORATÓRIA]
+https://data.nasa.gov/dataset/sdg-indicator-11-2-1-urban-access-to-public-transport-2023-release
+Dataset global de 2023, baseado em população WorldPop e dados OSM; pode
+servir como referência exploratória, não como base de linha, operação
+ou resultado recente da rede municipal. Não foi baixado.
+
+==========================================================================
+3. ACHADOS DE DOMÍNIO E CONCLUSÕES QUE IMPORTAM
+==========================================================================
+
+1) A diferença entre 95,9% de proximidade a pontos e 20,2% de empregos
+   acessíveis NÃO é erro. As métricas têm denominadores e objetivos
+   distintos. Elas ilustram que acesso potencial a uma parada não garante
+   acesso às oportunidades. Não se pode subtrair 20,2 de 95,9 para medir
+   "déficit"; seria mistura de universos e métodos.
+
+2) Usar 2025 como linha de base parcial fortalece a terceira fase do curso
+   porque o parecer exigia valores reais, território e método. Ainda falta
+   reproduzir cálculos espaciais próprios para poder afirmar validação
+   operacional independente. Nenhum resultado foi produzido pelo próprio
+   SIGTP com microdados da SPTrans nesta versão.
+
+3) Redes de transporte exigem 4 objetos diferentes: linha, itinerário,
+   viagem programada, execução observada. Corrida do passageiro é outra
+   entidade e depende de registros de embarque/desembarque; não pode ser
+   inventada porque houve uma leitura de cartão na entrada.
+
+4) Uma viagem programada não observada tem estado desconhecido; a ausência
+   de GPS não prova cancelamento. Deve haver campo de evidência, status de
+   confiabilidade e cobertura dos dados.
+
+5) Um indicador simples como proximidade precisa especificar a escala
+   do espaço, método de distância, fonte do denominador, período, linhas
+   elegíveis, status da parada, intervalos de serviço e qualidade da base.
+
+6) Planejamento de inclusão exige desagregação territorial e populacional
+   sem pressupor que dados individuais sensíveis estão autorizados.
+
+7) Um GIS com centroides de setores pode distorcer áreas grandes ou
+   zonas rurais. A implantação correta usa malha/população de alta
+   resolução e análise de sensibilidade, preferencialmente com caminhos
+   caminháveis e barreiras urbanas verificadas.
+
+8) Otimização de transporte é multiobjetivo. Mais paradas podem piorar
+   velocidade operacional; mais viagens exigem frota/custo/condutores;
+   mudança de linhas pode deslocar o problema. O simulador geométrico
+   atual NÃO modela essas restrições, apenas demonstra software.
+
+9) Sensores IoT e IA são opções técnicas, não substitutos para fonte
+   legítima, governança, definição de métrica e domínio do problema.
+
+==========================================================================
+4. ESTADO DA IMPLEMENTAÇÃO: O QUE REALMENTE RODA
+==========================================================================
+
+- Python FastAPI v0.1: /docs, /api/meta, /api/health, /api/observed,
+  /api/feeds, /api/demo/coverage, /api/demo/scenario/add-stop,
+  /api/demo/quality, /api/demo/frequency, /api/questions,
+  /api/processes, /api/network/{feed_id}/routes,
+  /api/network/{feed_id}/stops e /api/network/{feed_id}/departures.
+- SQLite com chaves estrangeiras e 12 tabelas: feeds, routes, stops,
+  trips, stop_times, calendar, calendar_dates, zones, operational_events,
+  provenance, published_indicators, audit_log. Essa modelagem materializa
+  PARTE das classes C01–C24 do trabalho, não as 24 classes inteiras.
+- Importação offline GTFS de ZIP: hash SHA-256, segurança básica de
+  caminhos e tamanho, filtro de ônibus, transação, validação de
+  coordenadas/crossrefs via banco, suporte a calendário semanal e
+  exceções, e horários GTFS superiores a 24h.
+- Dashboard com indicadores publicados (não calculados), histórico
+  ilustrativo identificado, mapa sintético, modo de cenário, qualidade
+  de dados e matriz de perguntas/processos.
+- 19 testes Python aprovados durante a criação do pacote.
+
+NÃO RODA / AINDA NÃO EXISTE:
+* API Olho Vivo em tempo real.
+* Ingestão oficial da rede SPTrans e dados de passageiros.
+* Geocálculo de acessibilidade por caminhos reais.
+* Importação dos polígonos do IBGE e GEOsampa em PostGIS.
+* Cálculo oficial ONU SDG 11.2.1.
+* Roteamento de origem-destino em viagens reais.
+* Autenticação multiusuário, ordens de serviço e workflows completos.
+* ML/LLM em produção, otimização de rotas e avaliação causal.
+* Processo de contrato/SLAs junto a prefeitura ou operadora.
+* Deploy público ou testes de escala metropolitanos.
+
+==========================================================================
+5. A ARQUITETURA CORRETA PARA EVOLUIR
+==========================================================================
+
+Camada 0 — Source Registry: identificador, URL, data, direitos, tipo,
+SHA-256, período de validade, geografia, qualidade e responsável.
+Camada 1 — Raw imutável: snapshots originais particionados por origem e
+período. Nunca escrever em cima de feed antigo sem rastreabilidade.
+Camada 2 — Validação: schema, FK, datas/horários, geometria, frequência,
+consistência de rede, deduplicação, missingness e relatórios de QA.
+Camada 3 — Banco analítico: PostgreSQL + PostGIS, índices espaciais,
+trips/stop_times particionados temporalmente se escala justificar.
+Camada 4 — Analytics: métricas M0, A1–A4, O1–O4, Q1–Q3, acesso a emprego,
+indicadores com método, população, numerador e denominador.
+Camada 5 — APIs: leitura pública agregada, APIs restritas de gestão,
+autenticação e auditoria; OpenAPI com contratos versionados.
+Camada 6 — GIS: mapa com camada de paradas/linhas/zonas, estado por
+fonte, calendário e evidência; visões para operadores e cidadãos.
+Camada 7 — Intervenções: diagnóstico, priorização, aprovação, execução,
+aceite, novo período de medição e prestação de contas.
+Camada 8 — IA: somente após existir dado longitudinal e baseline
+reproduzível, com teste temporal, validação territorial e controles.
+
+Trade-offs: SQLite+FastAPI é rápido para protótipo e testes. PostGIS é
+preferível para operações espaciais em escala. Para front robusto pode-se
+migrar para React+TypeScript; não faça migração por moda antes de validar
+fluxos/contratos. Para roteamento, investigar OpenTripPlanner, GraphHopper,
+OSRM ou Valhalla, comparando suporte a GTFS e restrições de pedestres.
+
+==========================================================================
+6. INDICADORES E REQUISITOS CIENTÍFICOS
+==========================================================================
+
+Linha de base = valor medido de referência, não apenas plano de cálculo.
+Meta local = resultado quantitativo pactuado, com prazo e meios.
+Resultado = medida posterior com mesmo protocolo.
+Impacto = atribuição de mudança, que precisa de desenho de avaliação.
+
+A1  = 100*POP_COM_ACESSO_CAMINHAVEL_E_OFERTA/POP_ELEGIVEL
+A2  = 100*POP_COM_OFERTA_NA_FAIXA/POP_ELEGIVEL
+A3  = A1_GRUPO - A1_REFERENCIA, em pontos percentuais
+A4  = 100*PARADAS_APROVADAS_VISTORIADAS/PARADAS_VISTORIADAS
+O1  = 100*VIAGENS_EXECUTADAS_COMPROVADAS/VIAGENS_PROGRAMADAS_ELEGIVEIS
+O2  = 100*CHEGADAS_PONTUAIS_VALIDAS/CHEGADAS_VALIDAS
+O3  = MEDIANA_INTERV_HEADERWAY_REAL(line, stop, faixa)
+O4  = MEDIANA_TEMPO_REAL_FIM_MENOS_INICIO
+G1  = 100*INTERVENCOES_ACEITAS_NO_PRAZO/INTERVENCOES_COM_PRAZO_VENCIDO
+Q1  = 100*REGISTROS_VALIDOS/REGISTROS_ELEGIVEIS
+Q2  = 100*JANELAS_OBSERVADAS/JANELAS_ELEGIVEIS
+Q3  = 100*INDICADORES_COM_PROVENIENCIA/INDICADORES_PUBLICADOS
+
+Observação: fórmulas resumidas, não substituem dicionário de dados.
+Limiar de pontualidade, população, referência temporal e requisitos de
+qualidade devem ser explicitados antes de cálculo real. Sem denominador,
+exibir N/D (não calculável), jamais forçar 0.
+
+O cálculo implementado no laboratório é DIFERENTE: para cada zona com
+população FICTÍCIA concentrada no centróide, calcula-se o menor Haversine
+até qualquer ponto FICTÍCIO. População da zona inteira entra se distância
+<= raio. Esta aproximação é útil só para teste da lógica e da interface.
+Não é indicador UN-Habitat, não reproduz buffers SPTrans sobre grid IBGE,
+nem rede caminhável. O módulo chama-se centroid_coverage explicitamente.
+
+==========================================================================
+7. IMPLEMENTAÇÃO IMEDIATA RECOMENDADA (CLAUDE CODE)
+==========================================================================
+
+P0 (obrigatório):
+  [ ] Reexecutar 19 testes e abrir interface local em desktop e mobile.
+  [ ] Validar fontes e licenças; não publicar GTFS de terceiros sem direitos.
+  [ ] Construir relatório data-quality do importador com detalhes por feed.
+  [ ] Corrigir suportes incompletos de GTFS (agency, shapes, frequencies,
+      transfers, timezone, falhas de encoding, duplicatas e validação de
+      calendário).
+  [ ] Expandir integração API/UI para feed real importado com seleção
+      explícita, data de snapshot e rótulo não sintético.
+  [ ] Registrar documentação de como o dataset real foi adquirido.
+
+P1 (alta prioridade):
+  [ ] Ingestão do grid IBGE/GeoSampa e escolha do CRS métrico adequado.
+  [ ] PostGIS com migração versionada sem perda do SQLite demo.
+  [ ] Reconstrução de M0 com método e população adequados, comparando
+      a publicação SPTrans e suas diferenças.
+  [ ] A1 por malha caminhável, com sensibilidade e registros de barreira.
+  [ ] Cálculos confiáveis de calendários e partidas por dia/faixa/linha.
+
+P2 (depende de fonte):
+  [ ] Coleta autorizada de AVL, matching de viagens e qualidade GPS.
+  [ ] Pontualidade observada e headway real.
+  [ ] Metas locais, intervenção, aprovação e auditoria.
+  [ ] Simulação com custos e restrições de serviço.
+  [ ] ML/otimização com baselines e avaliações.
+
+NÃO PULAR DIRETO PARA IA/AGENTES: sem dados reais, apenas geraria mapas
+bonitos e estimativas sem validade científica.
+
+==========================================================================
+8. MELHORIAS DE ENGENHARIA IDENTIFICADAS
+==========================================================================
+
+B01. Separar fonte publicada e fonte operacional: CONCLUÍDO no MVP.
+B02. Hash e idempotência de feed: CONCLUÍDO no importador básico.
+B03. Calendários e exceções: CONCLUÍDO para calendar/calendar_dates básico.
+B04. Linha/viagem/posição/ocupação separadas: PARCIAL no banco.
+B05. Dicionário de indicador e mudança de método: PARCIAL.
+B06. Rede caminhável real: NÃO IMPLEMENTADO.
+B07. Declividade, calçadas, passagens e acessibilidade: NÃO IMPLEMENTADO.
+B08. Multi-agency/agency ID: NÃO IMPLEMENTADO no importador atual.
+B09. Frequencies, shapes e transfers: NÃO IMPLEMENTADO.
+B10. Live GPS e data lake: NÃO IMPLEMENTADO.
+B11. Autorização multiusuário, RBAC e LGPD operacional: NÃO IMPLEMENTADO.
+B12. Monitor de falha de fonte e frescor: NÃO IMPLEMENTADO.
+B13. Pipeline de dados reprodutível por snapshot: PARCIAL.
+B14. Testes de regressão geométrica: BÁSICOS.
+B15. Avaliação de qualidade e latência sob carga: NÃO IMPLEMENTADO.
+B16. Interface responsiva com dados identificados: CONCLUÍDO, QA manual
+     de browsers reais pendente.
+B17. Controle de custos cloud: arquitetura local zero-cloud; deploy futuro
+     condicionado a aprovação e estimativa.
+B18. Suporte de cenário com limites operacionais: NÃO IMPLEMENTADO;
+     demonstração atual é só ponto geométrico.
+B19. Explicabilidade e equidade de IA: ESPECIFICADO, sem modelos treinados.
+B20. Publicação de relatórios com versão e metodologia: PARCIAL.
+B21. Instrumento de verificação antes/depois: ESPECIFICADO.
+B22. Seleção da licença do código original: PENDENTE da decisão do autor.
+
+==========================================================================
+9. PROPOSTAS DE RESULTADO TÉCNICO E PORTFÓLIO
+==========================================================================
+
+Entrega educacional: documento acadêmico, bibliografia, esquema de classes,
+processos e perguntas. Este estágio está documentado.
+
+Entrega demonstrável: repositório com API, banco, testes, mapa sintético,
+importador GTFS, roteiro de dados e baseline documental publicada. Esta
+entrega está presente no pacote.
+
+Entrega de engenharia intermediária: ingestão GTFS real, GIS com IBGE,
+PostGIS, camadas cartográficas, cálculo reproduzido de cobertura
+(evidência quantificável independente). Esta entrega AINDA NÃO ESTÁ pronta.
+
+Entrega avançada: GPS real, confiabilidade e demanda, roteamento
+multimodal, custos, avaliação longitudinal e comparações controladas,
+workflow de gestão e decisões. Precisa de dados e colaboração.
+
+Entrega de IA: previsão de demanda e atraso com validação fora da amostra,
+otimização multiobjetivo com orçamento e restrições operacionais, agente
+de consulta com acesso apenas a indicadores rastreáveis. É futura e não
+pode ser apresentada como entregue no portfólio atual.
+
+==========================================================================
+10. GUIA DE MELHORIAS PARA METODOLOGIA E REVISÃO DO PROFESSOR
+==========================================================================
+
+Parecer acadêmico recebido em 18/11/2026,
+apontou que a modelagem conceitual já era forte e solicitou sobretudo:
+  - território piloto definido (São Paulo);
+  - linha de base observada (SPTrans 2025 e série secundária);
+  - população/denominador/método inequívocos;
+  - A1 distinto de ONU 11.2.1;
+  - desagregações sexo/idade/deficiência (quando houver fonte);
+  - análise separada de frequência, segurança, acessibilidade e custo;
+  - cadastro e rede caminhável;
+  - responsabilidades, coleta e intervenção pactuadas com órgão/operadora.
+
+O documento Word de referência já foi revisado para o nível conceitual.
+Este repositório avança na implementação computacional, mas não resolve
+magicamente as dependências de microdados, governança e autorização.
+
+Para apresentação de dez minutos, mostrar:
+  1. ODS 11.2 e problema da mobilidade.
+  2. Recorte por ônibus/São Paulo.
+  3. Baseline real SPTrans (com metodologia).
+  4. Arquitetura e processo P01–P11.
+  5. Demonstração de software (explicitamente sintética).
+  6. Diferença 300m euclidiano vs 500m caminhável.
+  7. Roadmap e limitações transparentes.
+
+==========================================================================
+11. CUIDADOS JURÍDICOS E DE PUBLICAÇÃO
+==========================================================================
+
+- Decidir licença do código original antes de publicar no GitHub.
+- Não incorporar repositórios de terceiros sem respeitar autoria/licença.
+- Não colocar CPF, reconhecimento facial, histórico individual de viagem,
+  fotos de usuários ou dados nominais em uma versão pública.
+- Não fornecer token SPTrans em .env versionado, imagens ou logs.
+- Para OSM, manter atribuição, consultar ODbL e condições de tiles.
+- Confirmar direitos de redistribuição de GTFS ou relatórios antes de
+  incluir arquivos externos. Um download tecnicamente acessível não garante
+  licença de redistribuição irrestrita.
+- Não apresentar API Olho Vivo como integração realizada sem efetivamente
+  autenticar, coletar, validar e registrar termos autorizados.
+- Não prometer que um município adotará metas locais sem pactuação formal.
+- Não cobrar serviço ou implantar infraestrutura sem modelar custos,
+  responsabilidades, proteção de dados e suporte de continuidade.
+
+==========================================================================
+12. COMANDOS, TESTES E VERIFICAÇÃO
+==========================================================================
+
+WINDOWS:
+  cd SIGTP-SmartCity
+  powershell -ExecutionPolicy Bypass -File .\scripts\run_windows.ps1
+  Abrir http://127.0.0.1:8000
+  Abrir http://127.0.0.1:8000/docs
+
+LINUX/MAC:
+  cd SIGTP-SmartCity
+  bash scripts/run_linux.sh
+
+DOCKER:
+  docker compose up --build
+
+TESTES:
+  pip install -r backend/requirements-dev.txt
+  python -m pytest -q
+
+IMPORTAR GTFS FICTÍCIO ORIGINAL PARA TESTE:
+  python scripts/import_gtfs.py datasets/demo/demo_gtfs_original_sintetico.zip --source "Teste sintético" --license-status confirmed_redistributable
+
+API:
+  GET /api/observed — indicadores publicados SPTrans e fonte
+  GET /api/demo/coverage?radius_m=500 — proxy de dados inventados
+  GET /api/feeds — snapshots sintéticos e importados
+  GET /api/network/{feed_id}/routes — rotas do feed
+  GET /api/network/{feed_id}/departures?service_date=2026-11-18&hour=7
+
+GUIA DO AGENTE:
+  .claude/CLAUDE.md
+  AGENTS.md
+  docs/09_EVOLUCAO_PRODUTO.md
+
+==========================================================================
+13. CONCLUSÃO TÉCNICA
+==========================================================================
+
+Sim, o SIGTP é factível como software e como estudo GIS aplicado. Mas são
+níveis diferentes:
+
+A — CÓDIGO: factível, já iniciado e testado em ambiente local.
+B — DADOS: parcialmente disponíveis; indicadores agregados são reais,
+    operação e população espacial ainda não integradas.
+C — PESQUISA: justificável se o cálculo for reprodutível e metodologicamente
+    delimitado, sem confundir proxies e indicador oficial.
+D — PRODUTO INSTITUCIONAL: condicionado a dados, licenças, governança,
+    segurança, integração e avaliação com stakeholders reais.
+
+A decisão mais eficiente para os próximos ciclos é construir um pipeline
+GTFS real + validação + mapas IBGE/GeoSampa em PostGIS ANTES de IA, de
+novas centenas de funcionalidades ou deploy público.
+
+FIM DO REGISTRO DA PESQUISA — versão 18/11/2026.
