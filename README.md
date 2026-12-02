@@ -422,6 +422,29 @@ Detalhes em [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
+## 🏁 Como finalizar o projeto (checklist executável)
+
+O código está pronto para receber dados reais. O que falta depende de decisões e autorizações do autor. Cada passo abaixo usa comandos que já existem no repositório.
+
+| # | Passo | Responsável | Como fazer | Critério de pronto |
+|---|---|---|---|---|
+| 1 | Decidir a licença do código | Autor | Escolher, por exemplo, MIT ou Apache-2.0, criar `LICENSE` e atualizar `LICENCIAMENTO_A_DEFINIR.md` | Arquivo `LICENSE` versionado |
+| 2 | Obter o GTFS oficial da SPTrans | Autor | Cadastro no portal de desenvolvedores da SPTrans, leitura e aceite dos termos, download do ZIP | Termos e data de acesso registrados; ZIP fora do git |
+| 3 | Carregar o GTFS real | Técnico | `python scripts/sigtp_cli.py etl-gtfs SPTrans.zip --source "SPTrans GTFS <data>" --license internal_only` | Execução `CURATED` (ou quarentena lida e resolvida) |
+| 4 | Validar com ferramenta oficial | Técnico | Rodar o MobilityData GTFS Validator no mesmo ZIP e anexar o relatório | Divergências documentadas |
+| 5 | Gerar viagens datadas de um mês | Técnico | `python scripts/materialize.py <feed_id> --from AAAA-MM-01 --to AAAA-MM-30` | Tempo e memória medidos; % de C07 com distância medida |
+| 6 | Território e população reais | Técnico | Converter limites distritais (GeoSampa) e grade/setores (IBGE, Censo 2022) para GeoJSON EPSG:4326; `sigtp_cli.py register-source ... --nature REAL_PUBLICADO`; `load-zones` e `load-population` | Zonas e estratos `CURATED`, com ano de malha e fonte |
+| 7 | Rede caminhável real | Técnico | Exportar a malha de pedestres (OSM, com atribuição ODbL) como LineStrings GeoJSON; `sigtp_cli.py load-walk ...` | Relatório de componentes revisado; barreiras conferidas |
+| 8 | A1 real | Técnico | `sigtp_cli.py access --territory SP --zone-version <v> --network-id <rede> --feed <feed_id> --date <dia útil> --persist --report a1_sp.md` | A1 por município e para Parelheiros/Marsilac, com sensibilidade; comparado ao IPTC sem forçar igualdade |
+| 9 | Olho Vivo (opcional) | Autor | Obter o token; definir `SPTRANS_OLHOVIVO_TOKEN` só no ambiente local; `sigtp_cli.py register-source SRC_AVL ... --nature REAL_OBSERVADO`; `olhovivo-collect --source-id SRC_AVL` | Coleta mínima autorizada; nenhum token no git |
+| 10 | Reconferir a série IPTC | Autor | Abrir os relatórios SPTrans 2023/2024 e confirmar Parelheiros e Marsilac | Data da conferência anotada em `datasets/observed` |
+| 11 | Linux, Docker e CI | Técnico | `bash scripts/run_linux.sh`; `docker compose up --build`; disparar o workflow manual | Os três executados e registrados em `VERIFICACAO_AMBIENTE.md` |
+| 12 | Apresentação de 09/12/2026 | Autor | Seguir `docs/11_APRESENTACAO_10_MIN.md`; ter as capturas de `docs/images` como plano B | Demo de 10 min ensaiada |
+
+Antes de qualquer implantação pública: TLS, retenção de dados, rotação de chaves e revisão de LGPD (ADR-004). Nada disso é necessário para o uso acadêmico local.
+
+---
+
 ## ▶️ Como rodar localmente
 
 **Pré-requisitos:** Python 3.10+. Para os testes de interface, também `pip install playwright` e `python -m playwright install chromium`; sem o navegador, esses testes são pulados.
