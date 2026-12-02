@@ -350,7 +350,7 @@ def test_migration_from_v01_database_keeps_data_and_marks_legacy_events(tmp_path
     con.commit()
     con.close()
     report = migrate(db)
-    assert report["baseline_detected"] and report["applied"] == ["0002_v02_dominio.sql"]
+    assert report["baseline_detected"] and report["applied"] == ["0002_v02_dominio.sql", "0003_v03_etl_territorio.sql", "0004_v04_rede_caminhavel_acesso.sql", "0005_v05_governanca.sql"]  # v0.2.1→v0.6: migrations aditivas
     assert report["backup"] and Path(report["backup"]).exists()
     backup = sqlite3.connect(report["backup"])
     assert backup.execute("SELECT COUNT(*) FROM operational_events").fetchone()[0] == 1
@@ -360,13 +360,13 @@ def test_migration_from_v01_database_keeps_data_and_marks_legacy_events(tmp_path
         row = con.execute("SELECT reconciliation_status, instance_id FROM operational_events").fetchone()
         assert tuple(row) == ("LEGACY_UNRECONCILED", None)
         assert con.execute("SELECT COUNT(*) FROM data_sources WHERE feed_id='OLD'").fetchone()[0] == 1
-        assert {r[0] for r in con.execute("SELECT version FROM schema_migrations")} == {"0001", "0002"}
+        assert {r[0] for r in con.execute("SELECT version FROM schema_migrations")} == {"0001", "0002", "0003", "0004", "0005"}
     assert migrate(db)["applied"] == []
 
 
 def test_fresh_database_applies_all_migrations(tmp_path):
     report = migrate(tmp_path / "new.sqlite3")
-    assert report["applied"] == ["0001_baseline_v01.sql", "0002_v02_dominio.sql"]
+    assert report["applied"] == ["0001_baseline_v01.sql", *["0002_v02_dominio.sql", "0003_v03_etl_territorio.sql", "0004_v04_rede_caminhavel_acesso.sql", "0005_v05_governanca.sql"]]
     assert report["backup"] is None and not report["baseline_detected"]
 
 

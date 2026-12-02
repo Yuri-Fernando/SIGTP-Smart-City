@@ -14,10 +14,10 @@
     <aside class="sidebar">
       <div class="brand"><div class="brandmark">S<span>·</span></div><div><b>SIGTP</b><small>URBAN INTELLIGENCE</small></div></div>
       <div class="nav-label">PLATAFORMA</div>
-      <nav><button class="nav active" data-tab="overview" aria-current="page"><span>◫</span> Painel executivo</button><button class="nav" data-tab="mapview"><span>◎</span> Análise espacial</button><button class="nav" data-tab="schedule"><span aria-hidden="true">◷</span> Programação GTFS</button><button class="nav" data-tab="operations"><span aria-hidden="true">⇄</span> Operação v0.2</button><button class="nav" data-tab="quality"><span>≡</span> Qualidade de dados</button><button class="nav" data-tab="trace"><span>⌘</span> Rastreabilidade</button></nav>
+      <nav><button class="nav active" data-tab="overview" aria-current="page"><span>◫</span> Painel executivo</button><button class="nav" data-tab="mapview"><span>◎</span> Análise espacial</button><button class="nav" data-tab="schedule"><span aria-hidden="true">◷</span> Programação GTFS</button><button class="nav" data-tab="operations"><span aria-hidden="true">⇄</span> Operação v0.2</button><button class="nav" data-tab="analytics"><span aria-hidden="true">◍</span> Acesso e cenários</button><button class="nav" data-tab="quality"><span>≡</span> Qualidade de dados</button><button class="nav" data-tab="trace"><span>⌘</span> Rastreabilidade</button></nav>
       <div class="side-spacer"></div>
       <div class="sidebar-note"><div class="statusdot"></div><b>PROTÓTIPO DE PESQUISA</b><p>ODS 11 · Meta 11.2</p><small>Dados oficiais agregados + ambiente operacional demonstrativo sintético</small></div>
-      <div class="sidebar-footer">UFSCar · Curso de Cidades Inteligentes<br>Base técnica independente · v0.2</div>
+      <div class="sidebar-footer">UFSCar · Curso de Cidades Inteligentes<br>Base técnica independente · v0.6</div>
     </aside>
     <main>
       <header class="header"><div><p class="breadcrumb">PLATAFORMA / <span id="crumb">VISÃO GERAL</span></p><h1 id="pageTitle">Inteligência para mobilidade urbana</h1><p class="subtitle" id="pageDesc">Evidências públicas de São Paulo e um laboratório de modelagem operacional.</p></div><div class="header-meta"><span class="pill">ODS 11.2</span><span class="pill muted">São Paulo · SP</span></div></header>
@@ -94,6 +94,37 @@
         </article>
         <article class="panel"><h2>Fontes (C19) e natureza da evidência</h2><ul id="opsSources" class="sources"></ul></article>
       </section>
+      <section class="tab" id="analytics">
+        <div class="eyebrow">C17 · C21 · C28 · C29 — ACESSO PELA REDE CAMINHÁVEL, MÉTRICAS E SIMULAÇÃO</div>
+        <div class="notice">Território, população, rede caminhável e operação desta aba são <strong>100% sintéticos</strong> (grade fictícia com um rio fictício e uma ponte). A1 é um <b>proxy local restrito a ônibus</b>: não é o indicador oficial 11.2.1 nem o IPTC da SPTrans. O cenário é <b>simulação</b> e não altera a rede.</div>
+        <article class="panel">
+          <form class="feed-controls" onsubmit="return false">
+            <div class="field"><label for="axDate">Data de serviço</label><input id="axDate" type="date" value="2026-12-01"></div>
+            <div class="field"><label for="axThreshold">Limiar a pé</label><select id="axThreshold"><option>400</option><option selected>500</option><option>600</option></select></div>
+            <div class="field"><label for="axFrom">A2 de</label><input id="axFrom" type="number" min="0" max="47" value="7"></div>
+            <div class="field"><label for="axTo">até</label><input id="axTo" type="number" min="1" max="48" value="9"></div>
+          </form>
+          <p id="axStatus" class="footnote" role="status"></p>
+          <div class="kpis" id="axKpis"></div>
+          <p id="axNature" class="footnote"></p>
+        </article>
+        <article class="panel"><div class="panelhead"><div><h2>Zonas alcançadas a pé</h2><p>Verde = alcançada; amarelo = não alcançada; cinza = não alocável. Barreiras em vermelho tracejado.</p></div><span class="tag">A1</span></div>
+          <div class="mapgrid"><div class="map-wrap"><div id="axMap" aria-label="Mapa de acesso por zona"></div><div class="mapOverlay">SEM MAPA BASE · DADOS SINTÉTICOS</div></div>
+            <div><h3>Sensibilidade ao limiar</h3><div class="tablewrap"><table><thead><tr><th>Limiar</th><th>A1</th><th>Pop. alcançada</th></tr></thead><tbody id="axSens"></tbody></table></div>
+            <p id="axTopology" class="footnote"></p>
+            <p class="footnote">Exportar com proveniência: <a id="axExportGeo" href="#">GeoJSON</a> · <a id="axExportCsv" href="#">CSV</a></p></div></div>
+        </article>
+        <article class="panel"><h2>Desempenho operacional, governança e auditabilidade</h2><div class="kpis" id="axMetrics"></div><p id="axO2Note" class="footnote"></p></article>
+        <article class="panel"><div class="panelhead"><div><h2>Cenário de frequências (simulação)</h2><p>Alocação exata de intervalos sob restrição de frota; sem demanda nem custo modelados</p></div><span class="tag">v0.6</span></div>
+          <form class="feed-controls" onsubmit="return false">
+            <div class="field"><label for="axFleet">Frota máxima</label><input id="axFleet" type="number" min="0" max="200" value="8"></div>
+            <div class="field"><label for="axEquity">Peso periferia</label><select id="axEquity"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></div>
+          </form>
+          <div class="tablewrap"><table><thead><tr><th>Linha</th><th>Intervalo (min)</th><th>Veículos</th><th>Pontuação</th></tr></thead><tbody id="axScenario"></tbody></table></div>
+          <p id="axFrontier" class="footnote"></p>
+        </article>
+        <article class="panel"><h2>Execuções ETL e completude (Q1)</h2><div class="tablewrap"><table><thead><tr><th>#</th><th>Tipo</th><th>Entrada</th><th>Status</th><th>Q1</th></tr></thead><tbody id="axEtl"></tbody></table></div></article>
+      </section>
       <section class="tab" id="quality"><div class="eyebrow">DATA QUALITY / QA</div><div class="split"><article class="panel"><h2>Inventário operacional demonstrativo</h2><div id="qualityKpis" class="qualitygrid"></div><p class="footnote">Métricas calculadas sobre o banco sintético carregado no bootstrap.</p></article><article class="panel"><h2>Etapas de confiabilidade</h2><div class="checkline"><b>✓</b> Foreign keys e integridade referencial do banco</div><div class="checkline"><b>✓</b> Importação de ZIP GTFS sem extração insegura</div><div class="checkline"><b>✓</b> Dados observados separados de dados sintéticos</div><div class="checkline warning"><b>!</b> Falta ingestão da base populacional real do IBGE</div><div class="checkline warning"><b>!</b> Falta rede caminhável auditada</div><div class="checkline warning"><b>!</b> Falta GPS e execução observada para pontualidade</div></article></div><article class="panel"><h2>Limites de validade</h2><ul id="limits"></ul></article></section>
       <section class="tab" id="trace"><div class="eyebrow">REQUISITOS → PROCESSOS → ENTIDADES</div><article class="panel"><div class="panelhead"><div><h2>Matriz de perguntas gerenciais</h2><p>12 perguntas acadêmicas, suas fontes e limites</p></div><span class="tag">Q01–Q12</span></div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Pergunta</th><th>Processos</th><th>Condição/limitação</th></tr></thead><tbody id="questions"></tbody></table></div></article><article class="panel"><h2>Ciclo de processos P01–P11</h2><div class="processlist" id="processes"></div></article></section>
       <footer><span>SIGTP · protótipo independente (não oficial)</span><span>Dados: SPTrans · GTFS (referência) · Demo sintética · <a href="/docs" target="_blank" rel="noreferrer">OpenAPI</a></span></footer>
@@ -103,5 +134,6 @@
   <script src="/static/app.js"></script>
   <script src="/static/schedule.js"></script>
   <script src="/static/operations.js"></script>
+  <script src="/static/analytics.js"></script>
 </body>
 </html>

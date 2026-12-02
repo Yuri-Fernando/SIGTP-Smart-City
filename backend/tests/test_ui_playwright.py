@@ -71,3 +71,33 @@ def test_operations_tab_renders_without_console_errors(server, width):
         browser.close()
     assert errors == [] and external == []
     assert not overflow
+
+
+@pytest.mark.parametrize("width", [1280, 375])
+def test_analytics_tab_renders_access_scenario_and_metrics(server, width):
+    with playwright.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch()
+        except Exception as exc:
+            pytest.skip(f"Chromium unavailable: {exc}")
+        page = browser.new_page(viewport={"width": width, "height": 900})
+        errors, external = [], []
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.on("request", lambda req: external.append(req.url) if not req.url.startswith(server) and not req.url.startswith("data:") else None)
+        page.goto(server)
+        page.click('[data-tab="analytics"]')
+        page.wait_for_function("document.querySelectorAll('#axSens tr').length === 3", timeout=60000)
+        page.wait_for_function("document.querySelector('#axStatus').textContent.includes('zonas alcançadas')", timeout=60000)
+        kpis = page.inner_text("#axKpis")
+        assert "A1" in kpis and "LINHA RETA" in kpis and "A3" in kpis
+        assert page.locator("#axScenario tr").count() >= 2 and "Pareto" in page.inner_text("#axFrontier")
+        assert page.locator("#axMap path").count() > 150
+        overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
+        folder = os.environ.get("SIGTP_UI_SCREENSHOTS")
+        if folder:
+            Path(folder).mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(Path(folder) / f"acesso-{width}.png"), full_page=True)
+        browser.close()
+    assert errors == [] and external == []
+    assert not overflow

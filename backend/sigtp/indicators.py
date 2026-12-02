@@ -46,6 +46,7 @@ def ensure_registry(con) -> None:
                            formula, unit, limitations, status) VALUES (?,?,?,?,?,?,?,?)""",
                         (method_id, code, method_id.rsplit("_", 1)[-1], name, formula, unit,
                          "Ver docs/03_METODOS_INDICADORES.md; sem dados suficientes o status é NOT_CALCULABLE", status))
+            con.execute("UPDATE indicator_methods SET status=? WHERE method_id=?", (status, method_id))
     for row in con.execute("SELECT * FROM published_indicators").fetchall():
         cur = con.execute("""INSERT OR IGNORE INTO indicator_results (indicator_code, method_id, zone_label, period_label,
                        value, unit, status, evidence_nature, numerator_note, calculated_at)

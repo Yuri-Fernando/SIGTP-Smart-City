@@ -18,6 +18,7 @@ DEMO_FEED_ID = "DEMO_2026_FAKE"
 DEMO_V02_FEED_ID = "DEMO_V02_SINTETICO"
 DEMO_V02_EXEC_SOURCE = "SRC_DEMO_V02_EXEC_SIM"
 DEMO_V02_WINDOW = ("2026-12-01", "2026-12-31")
+DEMO_TERRITORY, DEMO_ZONE_VERSION, DEMO_NETWORK = "DEMO", "demo-v0.4", "DEMO_WALK_V04"
 
 
 def _seed_v01_lab(con, now):
@@ -110,6 +111,36 @@ def seed(path=None):
             con.execute("INSERT INTO audit_log(event,target,happened_at,actor,detail) VALUES(?,?,?,?,?)",
                         ("bootstrap", ",".join(created), now, "seed",
                          json.dumps({"real_indicator_source": "SPTrans RIA 2023-2025 (transcrito)", "demo": "invented"})))
+    _seed_v04_territory(path)
+
+
+def _seed_v04_territory(path):
+    """Synthetic territory (C03/C28) and walk network (C21/C29) through the ETL loaders, then A1/A2/A3 results."""
+    from .access import evaluate, persist
+    from .territory import load_population, load_zones
+    from .walknet import load_walk_network
+    with connection(path) as con:
+        if con.execute("SELECT 1 FROM walk_networks WHERE network_id=?", (DEMO_NETWORK,)).fetchone():
+            return
+        for source_id, title in (("SRC_DEMO_V04_TERRITORIO", "Zonas e população sintéticas (grade 200 m)"),
+                                 ("SRC_DEMO_V04_REDE", "Rede caminhável sintética (grade 100 m, rio fictício)")):
+            con.execute("""INSERT OR IGNORE INTO data_sources (source_id, producer, title, origin, license, evidence_nature,
+                           coverage, note) VALUES (?,?,?,?,?,'SINTETICO',?,?)""",
+                        (source_id, "SIGTP (demonstração)", title, "datasets/demo_v04", "original_projeto",
+                         "território fictício DEMO", "Inventado para exercitar C03/C28/C21/C29/C17; não é São Paulo"))
+    folder = ROOT / "datasets" / "demo_v04"
+    load_zones(folder / "zones.geojson", territory=DEMO_TERRITORY, level="grid", version=DEMO_ZONE_VERSION,
+               source_id="SRC_DEMO_V04_TERRITORIO", grid_year=2026, db=path)
+    load_population(folder / "population.csv", territory=DEMO_TERRITORY, version=DEMO_ZONE_VERSION,
+                    source_id="SRC_DEMO_V04_TERRITORIO", reference_year=2026, db=path)
+    load_walk_network(folder / "walk_network.geojson", network_id=DEMO_NETWORK, territory=DEMO_TERRITORY,
+                      version="demo-v0.4", source_id="SRC_DEMO_V04_REDE", db=path)
+    base = dict(territory=DEMO_TERRITORY, zone_version=DEMO_ZONE_VERSION, network_id=DEMO_NETWORK, feed_id=DEMO_V02_FEED_ID)
+    with connection(path) as con:
+        con.execute("BEGIN IMMEDIATE")
+        for day in ("2026-12-01", "2026-12-05"):
+            persist(con, evaluate(con, service_date=day, **base))
+        persist(con, evaluate(con, service_date="2026-12-01", hour_from=7, hour_to=9, **base))
 
 
 if __name__ == "__main__":

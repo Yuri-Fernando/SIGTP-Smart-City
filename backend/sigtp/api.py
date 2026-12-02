@@ -12,14 +12,18 @@ from .schedule import active_service_query
 from .geo import centroid_coverage, scenario_add_stop
 from .catalog import QUESTIONS, PROCESSES
 from .api_v2 import router as v2_router
+from .api_analytics import router as analytics_router
+from .api_gov import router as gov_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     seed()
     yield
 
-app = FastAPI(title="SIGTP Smart City", version="0.2.1", description="API de pesquisa; indicadores SPTrans publicados separados de dados operacionais sintéticos.", lifespan=lifespan)
+app = FastAPI(title="SIGTP Smart City", version="0.6.0", description="API de pesquisa; indicadores SPTrans publicados separados de dados operacionais sintéticos.", lifespan=lifespan)
 app.include_router(v2_router)
+app.include_router(analytics_router)
+app.include_router(gov_router)
 app.mount("/static", StaticFiles(directory=ROOT / "frontend"), name="static")
 
 

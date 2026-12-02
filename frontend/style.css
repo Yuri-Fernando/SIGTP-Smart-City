@@ -84,3 +84,10 @@
 @media (max-width: 730px) {.kpi.wide {grid-column: span 2} .tl-axis {margin-left: 90px} .tl-label {width: 90px} #opsMap, #operations .map-wrap {min-height: 300px}}
 #operations .mapgrid {grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr)}
 @media (max-width: 1100px) {#operations .mapgrid {grid-template-columns: 1fr}}
+
+/* v0.4–v0.6 — acesso e cenários */
+#axMap {height: 100%; width: 100%; min-height: 460px}
+#analytics .map-wrap {min-height: 460px}
+#analytics .mapgrid {grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr)}
+@media (max-width: 1100px) {#analytics .mapgrid {grid-template-columns: 1fr}}
+@media (max-width: 730px) {#axMap, #analytics .map-wrap {min-height: 300px}}
