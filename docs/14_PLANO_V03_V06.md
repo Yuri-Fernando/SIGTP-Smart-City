@@ -53,3 +53,27 @@ Só com série longitudinal real (≥ 12 meses recomendado). Baseline ingênuo e
 - Vigência própria de linha/ponto (C04/C06) ainda é a do snapshot.
 - Interpolação de horários intermediários ausentes não é feita (`not_provided`). Se necessária, como estimativa rotulada.
 - Desempenho da suíte no Google Drive (~4–6 min) é E/S do Drive; em disco local é muito mais rápido.
+
+
+## Atualização de 02/12/2026 — estado após a v0.6.0
+
+| Tarefa | Estado | Evidência |
+|---|---|---|
+| 3.1 GTFS oficial | **BLOQUEADO** (aceite de termos) | caminho ETL pronto: `sigtp_cli.py etl-gtfs` |
+| 3.2 raw → validado → curado + manifest + quarentena | Feito (v0.3.0) | `etl.py`, testes |
+| 3.3 Validador oficial | Pendente | requer ferramenta externa |
+| 3.4 Carga e materialização do feed real | Pendente (depende de 3.1) | — |
+| 3.5 Olho Vivo | Implementado, **BLOCKED_BY_CONFIGURATION** | `olhovivo.py`, teste com transporte falso |
+| 3.6 Território C03/C28 | Feito com dados sintéticos (v0.3.0) | `territory.py` |
+| 4.1 PostGIS | **Adiado** | ADR-003 |
+| 4.2 Rede caminhável | Feito com rede sintética (v0.4.0) | `walknet.py` |
+| 4.3 A1 | Feito (v0.4.0), oráculo manual | `access.py` |
+| 4.4 A2, A3, A5, O1–O4 | Feito (v0.4.0) | `access.py`, `opsmetrics.py` |
+| 4.5 Painel GIS + exportação | Feito (v0.4.0) | aba "Acesso e cenários" |
+| 5.1 AVL e map matching | Parcial: armazenamento C12, sem map matching | — |
+| 5.2 RBAC, segredos, limite de taxa, backup | Feito (v0.5.0); sem TLS/retenção | ADR-004 |
+| 5.3 C14/C15/C16/C24/C32 + P07–P11 | Feito (v0.5.0) | `governance.py` |
+| 5.4 Simulação separada | Feito (v0.6.0) | `scenario.py` |
+| v0.6 ML | Só harness de baselines; sem modelo (sem série real) | `forecast.py` |
+
+Detalhes: `docs/16_ENTREGAS_V03_V06.md`.

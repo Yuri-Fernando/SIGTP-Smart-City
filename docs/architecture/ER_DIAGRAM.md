@@ -129,3 +129,30 @@ erDiagram
 ```
 
 Classes sem tabela na v0.2.1 (sem dado ou fluxo; não foram criadas tabelas vazias): C01, C12–C17, C21, C22, C28, C29, C32–C34. Ver `GET /api/v2/classes`.
+
+
+---
+
+# Acréscimos v0.3–v0.5 (migrations 0003–0005)
+
+```mermaid
+erDiagram
+    DATA_SOURCES ||--o{ ZONE_VERSIONS : "C19→C03"
+    ZONE_VERSIONS ||--o{ POPULATION_STRATA : "C03 1→0..N C28"
+    DATA_SOURCES ||--o{ WALK_NETWORKS : "C19→C21"
+    WALK_NETWORKS ||--o{ WALK_NODES : "nós"
+    WALK_NETWORKS ||--o{ WALK_SEGMENTS : "C21 1→0..N C29"
+    WALK_NETWORKS ||--o{ ACCESS_MEASUREMENTS : "C21→C17"
+    ACCESS_MEASUREMENTS |o--|| INDICATOR_RESULTS : "C17→C18"
+    TRIP_EXECUTIONS |o--o{ AVL_OBSERVATIONS : "C11→C12 após conciliação"
+    ETL_RUNS ||--o{ ETL_QUARANTINE : "quarentena"
+    ACTORS ||--o{ API_KEYS : "C32"
+    STOPS ||--o{ STOP_ASSESSMENTS : "C06→C14"
+    OCCURRENCES |o--o{ IMPROVEMENT_ACTIONS : "C15→C16"
+    INDICATOR_RESULTS |o--o{ IMPROVEMENT_ACTIONS : "C18→C16"
+    ACTORS ||--o{ IMPROVEMENT_ACTIONS : "responsável/decisor/verificador"
+    IMPROVEMENT_ACTIONS ||--o{ EVIDENCES : "C16→C24"
+    OCCURRENCES ||--o{ EVIDENCES : "C15→C24"
+```
+
+Classes ainda sem tabela: C01 (órgão gestor), C13 (demanda), C22 (destinos), C33 (custo) e C34 (segurança viária), por ausência de fonte autorizada.

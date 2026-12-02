@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.6.0 — Cenário de frequências e harness de previsão (02/12/2026)
+- `scenario.py`: alocação de intervalos por linha sob restrição de frota, resolvida exatamente (mochila de múltipla escolha por programação dinâmica); fronteira de Pareto frota × pontuação; peso opcional de equidade; saída `SIMULACAO`, sem gravar nada na rede.
+- `forecast.py`: avaliação somente de baselines (ingênuo e sazonal ingênuo) com *rolling origin* sem vazamento, MAE/RMSE; recusa série sintética sem rótulo explícito e responde `INSUFFICIENT_DATA` sem série longitudinal. Nenhum modelo treinado.
+- API: `/api/v2/scenarios/frequency`, `/api/v2/forecast/baselines`. CLI: `sigtp_cli.py scenario`.
+- Testes: `test_frequency_scenario_is_simulation_within_fleet`, `test_forecast_harness_only_baselines_and_guards`.
+
+## 0.5.0 — Governança, RBAC e fluxo P07–P11 (02/12/2026)
+- Migration `0005`: `actors` (C32), `api_keys` (PBKDF2), `stop_assessments` (C14), `occurrences` (C15), `improvement_actions` (C16), `evidences` (C24), com CHECKs de decisão justificada, origem obrigatória e separação de funções.
+- `governance.py` + `api_gov.py`: autenticação `X-API-Key`, matriz de permissões por perfil, limite de taxa, fluxo ocorrência → triagem → ação → decisão do gestor → execução com evidência → verificação por outro ator; A4 e taxa de vistoria; G1; resumo público com supressão de células < 3; ingestão HTTP autenticada de execuções (perfil operadora).
+- CLI: `actor-create`, `actor-revoke`, `backup`. ADR-004.
+- Testes: 5 testes de governança (chaves, fluxo completo, separação de funções e CHECKs, A4/execução autenticada, limite de taxa).
+
+## 0.4.0 — Rede caminhável, A1/A2/A3 e métricas operacionais (02/12/2026)
+- Migration `0004`: `walk_networks` (C21), `walk_nodes`, `walk_segments` (C29), `access_measurements` (C17).
+- `walknet.py`: carga de GeoJSON, componentes conexos, barreiras excluídas do roteamento, *snapping*, Dijkstra multiorigem.
+- `access.py`: A1 (≤ 500 m pela rede até parada com embarque e ≥ 1 partida na data), A2 (janela horária), A3 (equidade), estratos C28, sensibilidade 400/500/600 m, não alocáveis, cobertura mínima, comparação em linha reta separada, persistência C17 → C18/C30.
+- `opsmetrics.py`: A5 (programado × observado), O2 (tolerância de demonstração rotulada), O3 (pares correspondentes), O4 (P50/P90 *nearest-rank*), Q3.
+- Demo territorial `scripts/build_demo_v04.py` → `datasets/demo_v04/` (grade de 100 m, rio fictício com uma ponte, componente isolado, 181 zonas, estratos por sexo).
+- Aba "Acesso e cenários"; exportação CSV/GeoJSON com proveniência; CLI `access --report` (relatório reprodutível). ADR-003 (PostGIS adiado).
+- Testes: 5 testes de rede/acesso/métricas com oráculo manual (Z0602 = 414,1 m; Z0504 bloqueada pelo rio; O4 = 16,17/31,5 min) + 2 testes Playwright.
+
+## 0.3.0 — ETL por camadas, território e Olho Vivo (02/12/2026)
+- Migration `0003`: `etl_runs`, `etl_quarantine`, `zone_versions` (C03), `population_strata` (C28), `avl_observations` (C12).
+- `etl.py`: raw imutável com SHA-256, manifest por arquivo, validação → quarentena → curado, idempotência, Q1.
+- `territory.py`: zonas GeoJSON EPSG:4326 com centróide/área e população por dimensão/categoria, tudo-ou-nada.
+- `olhovivo.py`: cliente com token via ambiente, sessão, intervalo mínimo, backoff e cache; armazenamento idempotente de posições só como `REAL_OBSERVADO`. Sem token → `BLOCKED_BY_CONFIGURATION`. **Nenhuma coleta real foi feita.**
+- CLI `scripts/sigtp_cli.py` (etl-gtfs, load-zones, load-population, load-walk, register-source, olhovivo-collect).
+- Testes: 4 testes (ETL idempotente, quarentena, território, Olho Vivo com transporte falso).
+
+### Testes v0.3–v0.6
+- 79 testes aprovados (61 anteriores + 16 + 2 de UI). Os testes de migração da v0.2 foram atualizados para esperar as migrations 0003–0005 (mudança intencional).
+
+### Pendente (dependem de terceiros ou de dados reais)
+- GTFS oficial SPTrans (aceite de termos), token Olho Vivo, bases IBGE/GeoSampa/OSM reais, validador MobilityData, PostGIS (ADR-003), map matching AVL, A6/A7/A8, modelos de ML treinados, RAG.
+
 ## 0.2.1 — Entrega 1 da fase final: C07 distância, C09 data de serviço, C11/C27 execução (02/12/2026)
 
 Correções pedidas no parecer final (documento acadêmico v4.0). P02, P03, P04, P05, P06 · Q01, Q03, Q04, Q06, Q12 · R02–R06, R09, R11–R14.

@@ -97,3 +97,22 @@ DDL de referência: `backend/sigtp/migrations/0002_v02_dominio.sql`. Convençõe
 ## Legado
 
 `operational_events.reconciliation_status` = `LEGACY_UNRECONCILED` e `instance_id` NULL para eventos v0.1 (sem data de serviço reconciliável).
+
+
+## Tabelas v0.3–v0.5 (migrations 0003–0005)
+
+| Tabela | Classe | Regras principais |
+|---|---|---|
+| `etl_runs` | — | `status` ∈ RUNNING/QUARANTINED/CURATED/ALREADY_CURATED/FAILED; `sha256` do raw; `records_received`/`records_valid` (Q1); `manifest_json` |
+| `etl_quarantine` | — | arquivo, linha, regra e detalhe por problema bloqueante |
+| `zone_versions` | C03 | PK `território:nível:código:versão`; GeoJSON EPSG:4326; centróide; área (m²) > 0; `group_label` |
+| `population_strata` | C28 | `UNIQUE(zona, fonte, ano, dimensão, categoria)`; `dimension='total'` ⇒ `category='total'`; `not_allocable ≥ 0` |
+| `avl_observations` | C12 | `event_key` UNIQUE (idempotência); `reconciliation_status` (UNRECONCILED por padrão); fonte `REAL_OBSERVADO` |
+| `walk_networks` | C21 | nós, segmentos, componentes, participação do maior, relatório topológico |
+| `walk_nodes` / `walk_segments` | C29 | `length_m > 0`; `bidirectional`; `barrier` (excluída do roteamento); `from_node ≠ to_node` |
+| `access_measurements` | C17 | A1/A2/A3; limiar, janela, estrato, numerador/denominador, não alocável, cobertura, parâmetros JSON, vínculo C18 |
+| `actors` / `api_keys` | C32 | perfis do documento; chave guardada como PBKDF2-SHA256 + sal; revogação |
+| `stop_assessments` | C14 | checklist JSON booleano; `conclusion` APPROVED/REJECTED; `valid_until ≥ assessed_on` |
+| `occurrences` | C15 | protocolo UNIQUE; escopo obrigatório; descrição ≤ 500; status OPEN→TRIAGED→IN_ACTION→CLOSED (ou REJECTED) |
+| `improvement_actions` | C16 | origem (ocorrência ou indicador) obrigatória; decisão ≠ PENDING exige decisor e justificativa; VERIFIED exige verificador ≠ executor |
+| `evidences` | C24 | exatamente um proprietário (`owner_kind`, `owner_id`); `sha256` opcional com 64 caracteres |

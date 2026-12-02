@@ -101,3 +101,13 @@ P02 (rede versionada, ordem, distâncias), P03 (calendário, modelo, geração d
 ## 10. Verificação
 
 Ver `VERIFICACAO_AMBIENTE.md` (seção v0.2.1) para comandos, contagens e resultados.
+
+
+## 11. Adendo v0.6.0 (02/12/2026)
+
+As entregas v0.3 a v0.6 foram implementadas depois desta auditoria; o detalhamento está em `docs/16_ENTREGAS_V03_V06.md`. Rastreabilidade atualizada (fonte: `backend/sigtp/catalog.py`, exportada em `docs/MATRIZ_RASTREABILIDADE_V02.csv`):
+
+- Classes: 23 implementadas, 6 parciais (C02, C04, C06, C10, C12, C20), 5 não implementadas (C01, C13, C22, C33, C34).
+- Perguntas: Q02–Q07 e Q09 implementadas com demo; Q08, Q10 e Q12 implementadas; Q01 e Q11 parciais; Q13–Q15 não implementadas.
+- Indicadores: L1/L2 publicados; A1–A5, O1–O4, G1, Q1–Q3 implementados; A6, A7, A8 e 11.2.1 não calculados.
+- Regras: 13 implementadas; R01, R07 e R08 parciais.

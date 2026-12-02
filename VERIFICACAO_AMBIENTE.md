@@ -40,3 +40,21 @@ Windows 11, Python 3.10.8 canônico, FastAPI 0.136.3, Pydantic 2.12.5, pytest 9.
 | UI Chromium 1280/375 px | `test_ui_playwright.py` | aba Operação renderiza; sem erro de console, sem requisição externa, sem rolagem horizontal. Capturas: `docs/images/operacao-desktop.png`, `operacao-mobile.png` |
 | Sintaxe JS | `node --check frontend/*.js` | ok |
 | Linux / Docker | — | **não executado nesta sessão** (sem ambiente Linux; Docker Desktop não iniciado). `run_linux.sh` e `Dockerfile` não mudaram de estrutura; `tzdata` adicionado ao requirements |
+
+
+# Verificação das versões 0.3.0 a 0.6.0 — 02/12/2026
+
+Mesmo ambiente (Windows 11, Python 3.10.8). Docker Desktop desligado (PostGIS não verificável; ver ADR-003).
+
+| Checagem | Comando | Resultado |
+|---|---|---|
+| Suíte completa | `python -m pytest -q` | **79 passaram** (61 + 16 de v0.3–v0.6 + 2 de UI da aba Acesso) |
+| Sintaxe | `node --check frontend/*.js`; `python -m compileall backend/sigtp scripts` | ok |
+| Migração do banco real | `migrate('runtime/sigtp.sqlite3')` | 0003, 0004 e 0005 aplicadas; backup `runtime/backups/sigtp.20261202T222312889748Z.pre-0003.sqlite3`; `integrity_check = ok` |
+| Demo territorial | `python scripts/build_demo_v04.py` | 1.502 segmentos, 783 nós, 2 componentes, 30 barreiras; 181 zonas; 543 linhas de população |
+| A1 reprodutível (CLI) | `python scripts/sigtp_cli.py access ... --date 2026-12-01 --report relatorio_a1.md` | A1 = 37,74 % (27.016 / 71.590), sensibilidade 20,32 / 37,74 / 41,70 %, SINTETICO |
+| ETL via CLI | `python scripts/sigtp_cli.py etl-gtfs datasets/demo/demo_v02_gtfs_sintetico.zip --source "Demo v0.2" --synthetic` | CURATED, manifest gravado |
+| Olho Vivo sem token | `python scripts/sigtp_cli.py olhovivo-collect --source-id SRC_X` | `BLOCKED_BY_CONFIGURATION`, código de saída 3, nenhuma requisição |
+| Backup manual | `python scripts/sigtp_cli.py backup` | cópia verificada em `runtime/backups/` |
+| UI Chromium 1280/375 px | `test_ui_playwright.py` | abas Operação e Acesso sem erro de console, sem requisição externa e sem rolagem horizontal; capturas `docs/images/acesso-*.png` |
+| Linux / Docker / CI | — | **não executados nesta revisão** |
