@@ -1,0 +1,4 @@
+route_id,agency_id,route_short_name,route_long_name,route_type
+C01,DEMO,CIRC-01,Circular Fictícia Alfa,3
+E55,DEMO,EX-550,Exemplo Alfa–Golf (com variante curta),3
+X77,DEMO,EX-777,Exemplo sem geometria (shape ausente),3

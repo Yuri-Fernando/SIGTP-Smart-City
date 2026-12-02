@@ -11,13 +11,15 @@ from .seed import DEMO_FEED_ID, ROOT, seed
 from .schedule import active_service_query
 from .geo import centroid_coverage, scenario_add_stop
 from .catalog import QUESTIONS, PROCESSES
+from .api_v2 import router as v2_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     seed()
     yield
 
-app = FastAPI(title="SIGTP Smart City", version="0.2.0", description="API de pesquisa; indicadores SPTrans publicados separados de dados operacionais sintéticos.", lifespan=lifespan)
+app = FastAPI(title="SIGTP Smart City", version="0.2.1", description="API de pesquisa; indicadores SPTrans publicados separados de dados operacionais sintéticos.", lifespan=lifespan)
+app.include_router(v2_router)
 app.mount("/static", StaticFiles(directory=ROOT / "frontend"), name="static")
 
 
@@ -46,7 +48,8 @@ def meta():
             "real_data":"Indicadores publicados pela SPTrans 2023-2025, NÃO recalculados",
             "operational_data":"DEMONSTRAÇÃO TOTALMENTE SINTÉTICA",
             "not_official":"Proxies espaciais deste software NÃO são o indicador ODS 11.2.1",
-            "readiness":"MVP validável; não produção nem acompanhamento tempo real"}
+            "readiness":"MVP validável; não produção nem acompanhamento tempo real",
+            "v02_domain":"C07 distância no itinerário, C09 viagem datada, C11/C27 execução — demo sintética em DEMO_V02_SINTETICO; ver /api/v2"}
 
 
 @app.get("/api/feeds")
@@ -187,7 +190,8 @@ def _iso_date(compact):
 
 @app.get("/api/questions")
 def questions():
-    return [{"id":q,"question":title,"processes":proc,"entities":tables,"requirements_or_limitations":lim} for q,title,proc,tables,lim in QUESTIONS]
+    return [{"id":q,"question":title,"processes":proc,"entities":classes,"measure":measure,"requirements_or_limitations":status}
+            for q,title,proc,classes,measure,status in QUESTIONS]
 
 
 @app.get("/api/processes")

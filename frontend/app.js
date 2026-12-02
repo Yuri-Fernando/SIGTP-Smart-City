@@ -17,6 +17,7 @@ const tabs = {
   overview: ['VISÃO GERAL', 'Inteligência para mobilidade urbana', 'Evidências públicas de São Paulo e um laboratório de modelagem operacional.'],
   mapview: ['ANÁLISE ESPACIAL', 'Laboratório geoespacial', 'Explore cobertura por centróide com rede inteiramente inventada.'],
   schedule: ['PROGRAMAÇÃO', 'Consulta GTFS', 'Consulte a procedência, o calendário e a oferta planejada por feed.'],
+  operations: ['OPERAÇÃO', 'Viagens datadas e distâncias no itinerário', 'C07, C09, C11 e C27: programado × observado por data de serviço, com natureza da evidência.'],
   quality: ['QUALIDADE', 'Qualidade e integridade dos dados', 'Regras de consistência e prontidão do laboratório sintético.'],
   trace: ['RASTREABILIDADE', 'Processos e informação', 'Do problema público às perguntas respondíveis por dados.']
 };

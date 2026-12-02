@@ -1,0 +1,9 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,wheelchair_boarding
+PA,Ponto Fictício Alfa (terminal),-23.5600899,-46.6500981,0,1
+PB,Ponto Fictício Bravo,-23.5601079,-46.6441134,0,1
+PC,Ponto Fictício Charlie,-23.5554135,-46.6440153,0,0
+PD,Ponto Fictício Delta,-23.5554135,-46.6500981,0,0
+PE,Ponto Fictício Echo,-23.5598921,-46.6362645,0,1
+PF,Ponto Fictício Foxtrot,-23.5655038,-46.6363823,0,0
+PG,Ponto Fictício Golf,-23.5655038,-46.6284157,0,0
+PH,Ponto Fictício Hotel,-23.5707919,-46.6283176,0,0

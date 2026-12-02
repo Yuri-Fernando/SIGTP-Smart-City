@@ -14,7 +14,7 @@
     <aside class="sidebar">
       <div class="brand"><div class="brandmark">S<span>·</span></div><div><b>SIGTP</b><small>URBAN INTELLIGENCE</small></div></div>
       <div class="nav-label">PLATAFORMA</div>
-      <nav><button class="nav active" data-tab="overview" aria-current="page"><span>◫</span> Painel executivo</button><button class="nav" data-tab="mapview"><span>◎</span> Análise espacial</button><button class="nav" data-tab="schedule"><span aria-hidden="true">◷</span> Programação GTFS</button><button class="nav" data-tab="quality"><span>≡</span> Qualidade de dados</button><button class="nav" data-tab="trace"><span>⌘</span> Rastreabilidade</button></nav>
+      <nav><button class="nav active" data-tab="overview" aria-current="page"><span>◫</span> Painel executivo</button><button class="nav" data-tab="mapview"><span>◎</span> Análise espacial</button><button class="nav" data-tab="schedule"><span aria-hidden="true">◷</span> Programação GTFS</button><button class="nav" data-tab="operations"><span aria-hidden="true">⇄</span> Operação v0.2</button><button class="nav" data-tab="quality"><span>≡</span> Qualidade de dados</button><button class="nav" data-tab="trace"><span>⌘</span> Rastreabilidade</button></nav>
       <div class="side-spacer"></div>
       <div class="sidebar-note"><div class="statusdot"></div><b>PROTÓTIPO DE PESQUISA</b><p>ODS 11 · Meta 11.2</p><small>Dados oficiais agregados + ambiente operacional demonstrativo sintético</small></div>
       <div class="sidebar-footer">UFSCar · Curso de Cidades Inteligentes<br>Base técnica independente · v0.2</div>
@@ -64,6 +64,36 @@
           </div>
         </article>
       </section>
+      <section class="tab" id="operations">
+        <div class="eyebrow">C07 · C09 · C11 · C27 — PLANEJADO × OBSERVADO POR DATA DE SERVIÇO</div>
+        <div class="notice">A demonstração padrão (<b>DEMO_V02_SINTETICO</b>) é <strong>100% sintética</strong>: rede, horários e execuções inventados para exercitar o modelo. “Sem evidência” não significa cancelamento. Distâncias são medidas ao longo do itinerário do ônibus, não a pé.</div>
+        <article class="panel">
+          <form class="feed-controls" onsubmit="return false">
+            <div class="field"><label for="opsFeed">Feed</label><select id="opsFeed"><option>Carregando…</option></select></div>
+            <div class="field"><label for="opsDate">Data de serviço</label><input id="opsDate" type="date" value="2026-12-01" required></div>
+            <div class="field"><label for="opsRoute">Linha</label><select id="opsRoute"><option value="">Todas</option></select></div>
+            <div class="field"><label for="opsDirection">Sentido</label><select id="opsDirection"><option value="">Ambos</option><option value="0">0</option><option value="1">1</option></select></div>
+            <div class="field"><span class="label-like">Natureza do feed</span><span id="opsFeedNature"></span></div>
+          </form>
+          <p id="opsStatus" class="footnote" role="status"></p>
+          <div class="kpis" id="opsKpis"></div>
+          <ul id="opsLimits" class="footnote"></ul>
+        </article>
+        <article class="panel"><div class="panelhead"><div><h2>Viagens programadas datadas (C09)</h2><p>Clique em uma viagem para ver programado × observado por ocorrência de parada</p></div><span class="tag">C09 · C11</span></div>
+          <div class="tablewrap"><table aria-label="Instâncias datadas"><thead><tr><th>Linha / modelo</th><th>Data de serviço</th><th>Horário de serviço</th><th>Horário local</th><th>Execução</th><th>Natureza</th><th>Passagens</th></tr></thead><tbody id="opsInstances"></tbody></table></div>
+          <h3>Linha do tempo do dia de serviço</h3><div id="opsTimeline" class="timeline" aria-label="Linha do tempo"></div>
+          <div id="opsDetail" hidden><h3 id="opsDetailTitle"></h3>
+            <div class="tablewrap"><table><thead><tr><th>#</th><th>Ponto</th><th>Programado (serviço)</th><th>Programado (local)</th><th>Observado (local)</th><th>Acumulada</th></tr></thead><tbody id="opsDetailBody"></tbody></table></div>
+            <h3>Revisões da execução (C11)</h3><ul id="opsRevisions" class="revisions"></ul></div>
+        </article>
+        <article class="panel"><div class="panelhead"><div><h2>Itinerário e distâncias (C05/C07)</h2><p>Ordem das ocorrências, distância por trecho e acumulada, método e qualidade</p></div><span class="tag">C07</span></div>
+          <div class="field"><label for="opsItinerary">Itinerário / variante</label><select id="opsItinerary"></select></div>
+          <p id="opsItMeta" class="footnote"></p>
+          <div class="mapgrid"><div class="map-wrap"><div id="opsMap" aria-label="Mapa esquemático do itinerário"></div><div class="mapOverlay">SEM MAPA BASE · GEOMETRIA DO FEED</div></div>
+          <div class="tablewrap"><table><thead><tr><th>#</th><th>Ponto</th><th>Trecho</th><th>Acumulada</th><th>Qualidade</th><th>Linha reta</th><th>Regras</th></tr></thead><tbody id="opsStops"></tbody></table></div></div>
+        </article>
+        <article class="panel"><h2>Fontes (C19) e natureza da evidência</h2><ul id="opsSources" class="sources"></ul></article>
+      </section>
       <section class="tab" id="quality"><div class="eyebrow">DATA QUALITY / QA</div><div class="split"><article class="panel"><h2>Inventário operacional demonstrativo</h2><div id="qualityKpis" class="qualitygrid"></div><p class="footnote">Métricas calculadas sobre o banco sintético carregado no bootstrap.</p></article><article class="panel"><h2>Etapas de confiabilidade</h2><div class="checkline"><b>✓</b> Foreign keys e integridade referencial do banco</div><div class="checkline"><b>✓</b> Importação de ZIP GTFS sem extração insegura</div><div class="checkline"><b>✓</b> Dados observados separados de dados sintéticos</div><div class="checkline warning"><b>!</b> Falta ingestão da base populacional real do IBGE</div><div class="checkline warning"><b>!</b> Falta rede caminhável auditada</div><div class="checkline warning"><b>!</b> Falta GPS e execução observada para pontualidade</div></article></div><article class="panel"><h2>Limites de validade</h2><ul id="limits"></ul></article></section>
       <section class="tab" id="trace"><div class="eyebrow">REQUISITOS → PROCESSOS → ENTIDADES</div><article class="panel"><div class="panelhead"><div><h2>Matriz de perguntas gerenciais</h2><p>12 perguntas acadêmicas, suas fontes e limites</p></div><span class="tag">Q01–Q12</span></div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Pergunta</th><th>Processos</th><th>Condição/limitação</th></tr></thead><tbody id="questions"></tbody></table></div></article><article class="panel"><h2>Ciclo de processos P01–P11</h2><div class="processlist" id="processes"></div></article></section>
       <footer><span>SIGTP · protótipo independente (não oficial)</span><span>Dados: SPTrans · GTFS (referência) · Demo sintética · <a href="/docs" target="_blank" rel="noreferrer">OpenAPI</a></span></footer>
@@ -72,5 +102,6 @@
   <script src="/static/vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="/static/app.js"></script>
   <script src="/static/schedule.js"></script>
+  <script src="/static/operations.js"></script>
 </body>
 </html>

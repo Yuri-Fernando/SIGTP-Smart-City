@@ -1,0 +1,6 @@
+ingest_key,trip_id,service_date,state,actual_start,actual_end,vehicle_id,reason,evidence,received_at
+DEMO-EX-001-r1,C01-0700,2026-12-01,INDETERMINATE,,,,registro recebido antes da conciliação (fictício),,2026-12-01T10:20:00Z
+DEMO-EX-001-r2,C01-0700,2026-12-01,COMPLETED,2026-12-01T10:00:30Z,2026-12-01T10:16:40Z,VDEMO-01,,simulador:despacho-ficticio#001,2026-12-01T11:00:00Z
+DEMO-EX-002,E55-0630,2026-12-01,PARTIAL,2026-12-01T09:30:20Z,,VDEMO-02,interrupção fictícia após PE,simulador:relato-ficticio#002,2026-12-01T10:05:00Z
+DEMO-EX-003,C01-0730,2026-12-01,CANCELLED_CONFIRMED,,,,cancelamento confirmado fictício,simulador:ordem-cancelamento-ficticia#003,2026-12-01T10:00:00Z
+DEMO-EX-004,E55-N2440,2026-12-01,COMPLETED,2026-12-02T03:40:00Z,2026-12-02T04:11:30Z,VDEMO-01,,simulador:despacho-ficticio#004,2026-12-02T04:30:00Z

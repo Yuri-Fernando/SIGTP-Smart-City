@@ -1,9 +1,11 @@
-"""SQLite zero-config demonstration backend; spatial scaling requires PostgreSQL/PostGIS."""
+"""SQLite zero-config demonstration backend; spatial scaling requires PostgreSQL/PostGIS (v0.4)."""
 from __future__ import annotations
 import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
+
+from .migrate import migrate
 
 DEFAULT_DB = Path(__file__).resolve().parents[2] / "runtime" / "sigtp.sqlite3"
 
@@ -29,6 +31,6 @@ def connection(path: str | Path | None = None):
         con.close()
 
 
-def init_db(path: str | Path | None = None) -> None:
-    with connection(path) as con:
-        con.executescript((Path(__file__).with_name("schema.sql")).read_text(encoding="utf-8"))
+def init_db(path: str | Path | None = None) -> dict:
+    """Create or upgrade the database through versioned migrations (backup before upgrading)."""
+    return migrate(Path(path) if path else db_path())

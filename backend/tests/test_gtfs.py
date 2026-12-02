@@ -61,13 +61,13 @@ def test_import_before_startup_preserves_demo_and_published_indicators(tmp_path,
         assert client.get("/api/demo/quality").json()["stops"] == 9
         assert client.get("/api/observed").json()
         ids = {item["feed_id"] for item in client.get("/api/feeds").json()}
-        assert ids == {"DEMO_2026_FAKE", feed}
+        assert ids == {"DEMO_2026_FAKE", "DEMO_V02_SINTETICO", feed}
 
         report = client.get(f"/api/network/{feed}/quality").json()
         assert report["classification"] == "synthetic"
         assert report["snapshot_kind"] == "gtfs_zip"
         assert report["sha256"] == hashlib.sha256(archive.read_bytes()).hexdigest()
-        assert report["ignored_files"] == ["shapes.txt"]
+        assert report["ignored_files"] == []  # v0.2: shapes.txt passou a ser importado
         assert report["calendar_start"] == "2026-01-01"
         assert report["calendar_end"] == "2026-12-31"
         assert report["routes"] == 1 and report["stops"] == 1
@@ -98,10 +98,12 @@ def test_import_rejects_invalid_archive_without_partial_snapshot(tmp_path, demo_
     elif problem == "corrupt":
         archive.write_bytes(b"not a ZIP")
 
+    with connection(demo_db) as con:
+        feeds_before = con.execute("SELECT COUNT(*) FROM feeds").fetchone()[0]
     with pytest.raises(GTFSImportError):
         import_archive(archive, "invalid", db_path=demo_db)
     with connection(demo_db) as con:
-        assert con.execute("SELECT COUNT(*) FROM feeds").fetchone()[0] == 1
+        assert con.execute("SELECT COUNT(*) FROM feeds").fetchone()[0] == feeds_before
         assert con.execute("SELECT COUNT(*) FROM gtfs_imports").fetchone()[0] == 0
 
 

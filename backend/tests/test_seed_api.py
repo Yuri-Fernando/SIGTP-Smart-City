@@ -5,7 +5,8 @@ from sigtp.db import connection
 
 def test_seed_separates_sources(demo_db):
     with connection(demo_db) as con:
-        assert con.execute("SELECT COUNT(*) FROM feeds WHERE source_type='synthetic'").fetchone()[0]==1
+        # v0.2: laboratório v0.1 + demo operacional v0.2, ambos sintéticos
+        assert con.execute("SELECT COUNT(*) FROM feeds WHERE source_type='synthetic'").fetchone()[0]==2
         assert con.execute("SELECT COUNT(*) FROM published_indicators").fetchone()[0]>=6
         assert con.execute("SELECT DISTINCT classification FROM provenance").fetchone()[0]=='observed_official'
 
@@ -24,7 +25,7 @@ def test_endpoints_and_docs(demo_db):
         for url in ['/','/api/health','/api/meta','/api/feeds','/api/questions','/api/processes','/api/demo/stops','/api/demo/zones','/api/demo/routes','/api/demo/coverage','/api/demo/frequency','/api/demo/quality','/openapi.json']:
             r=client.get(url)
             assert r.status_code==200,(url,r.text)
-        assert len(client.get('/api/questions').json())==12
+        assert len(client.get('/api/questions').json())==15  # Q01–Q15 do documento v4.0
 
 
 def test_scenario_validation_and_boundary(demo_db):

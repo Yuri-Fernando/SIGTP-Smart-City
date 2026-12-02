@@ -45,3 +45,42 @@
   .feed-controls .field:first-child {flex-basis: 100%}
   .feed-controls .field:not(:first-child) {flex: 1 1 110px}
 }
+
+/* v0.2 — painel operacional (C07/C09/C11/C27) */
+#opsMap {height: 100%; width: 100%; min-height: 420px}
+#operations .map-wrap {min-height: 420px}
+.mapOverlay {position: absolute; z-index: 450; right: 12px; top: 12px; border-radius: 8px; background: #fef2d2; padding: 8px 11px; font-weight: 800; color: #7a4b14; letter-spacing: .6px; font-size: 10px; pointer-events: none}
+.label-like {display: block; font-size: 11px; font-weight: 700; color: #4f6576; margin-bottom: 6px}
+.kpi.wide {grid-column: span 2}
+.counts {display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0}
+.badge {display: inline-block; border-radius: 99px; padding: 2px 8px; font-size: 10px; font-weight: 700; background: #eef2f6; color: #4f6576; white-space: nowrap}
+.badge.warn {background: #fde9cf; color: #8a4b05}
+.n-sintetico {background: #fbe3ee; color: #8d2453}
+.n-planejado {background: #e3eefb; color: #1d4f8a}
+.n-real_publicado {background: #d4f0e9; color: #08665f}
+.n-real_observado {background: #c8efd6; color: #146b33}
+.n-proxy_derivado {background: #efe6fb; color: #5b2d8e}
+.s-completed {background: #d4f0e9; color: #08665f}
+.s-partial {background: #fdf0c9; color: #7a5a06}
+.s-cancelled_confirmed {background: #fbdcd6; color: #8f2716}
+.s-indeterminate {background: #ece7f7; color: #4e3a86}
+.s-no_evidence {background: #eef2f6; color: #4f6576; border: 1px dashed #9aa9b8}
+#opsInstances tr {cursor: pointer}
+#opsInstances tr:hover, #opsInstances tr:focus {background: #f4faf9; outline: none}
+.timeline {position: relative; margin: 8px 0 18px; font-size: 10px}
+.tl-axis {position: relative; height: 22px; margin-left: 130px; border-bottom: 1px solid var(--line)}
+.tick {position: absolute; transform: translateX(-50%); color: #7d8999}
+.tick.midnight {color: #8f2716; font-weight: 800}
+.tl-midnight {position: absolute; top: 0; bottom: -9999px; border-left: 2px dashed #e49a8b}
+.timeline {overflow: hidden}
+.tl-row {display: flex; align-items: center; height: 22px}
+.tl-label {width: 130px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #4f6576}
+.tl-track {position: relative; flex: 1; height: 12px; background: #f4f7fa; border-radius: 6px}
+.tl-bar {position: absolute; top: 0; height: 12px; border-radius: 6px; background: #9aa9b8}
+.tl-bar.s-completed {background: #0e827b} .tl-bar.s-partial {background: #d8a521} .tl-bar.s-cancelled_confirmed {background: #c8553f}
+.tl-bar.s-indeterminate {background: #7a62c0} .tl-bar.s-no_evidence {background: repeating-linear-gradient(45deg, #c5cfd9, #c5cfd9 4px, #eef2f6 4px, #eef2f6 8px)}
+.seqicon {background: #164f57; color: #fff; border-radius: 50%; font-size: 11px; font-weight: 800; line-height: 22px; text-align: center; border: 2px solid #fff}
+.revisions, .sources {line-height: 2; font-size: 12px; color: var(--sub)}
+@media (max-width: 730px) {.kpi.wide {grid-column: span 2} .tl-axis {margin-left: 90px} .tl-label {width: 90px} #opsMap, #operations .map-wrap {min-height: 300px}}
+#operations .mapgrid {grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr)}
+@media (max-width: 1100px) {#operations .mapgrid {grid-template-columns: 1fr}}

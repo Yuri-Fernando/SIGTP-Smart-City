@@ -1,0 +1,2 @@
+agency_id,agency_name,agency_url,agency_timezone,agency_lang
+DEMO,Operadora Fictícia SIGTP (demonstração),https://example.org/sigtp-demo,America/Sao_Paulo,pt

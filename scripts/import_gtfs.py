@@ -16,13 +16,17 @@ def main():
     parser.add_argument("--source", required=True)
     parser.add_argument("--license-status", default="not_assessed", choices=sorted(LICENSE_STATUSES))
     parser.add_argument("--synthetic", action="store_true", help="Identifica dados inteiramente inventados.")
+    parser.add_argument("--timezone", default=None,
+                        help="Fuso IANA, somente se o feed não tiver agency.txt (registrado como declarado na importação).")
     args = parser.parse_args()
-    demo = ROOT / "datasets" / "demo" / "demo_gtfs_original_sintetico.zip"
+    demos = [ROOT / "datasets" / "demo" / name for name in ("demo_gtfs_original_sintetico.zip", "demo_v02_gtfs_sintetico.zip")]
     try:
-        synthetic = args.synthetic or args.zipfile.resolve() == demo
-        if not synthetic and demo.is_file() and args.zipfile.is_file() and args.zipfile.stat().st_size == demo.stat().st_size:
-            synthetic = hashlib.sha256(args.zipfile.read_bytes()).digest() == hashlib.sha256(demo.read_bytes()).digest()
-        result = import_archive(args.zipfile, args.source, args.license_status, synthetic=synthetic)
+        synthetic = args.synthetic
+        if not synthetic and args.zipfile.is_file():
+            digest = hashlib.sha256(args.zipfile.read_bytes()).digest()
+            synthetic = any(d.is_file() and hashlib.sha256(d.read_bytes()).digest() == digest for d in demos)
+        result = import_archive(args.zipfile, args.source, args.license_status, synthetic=synthetic,
+                                timezone_name=args.timezone)
     except (GTFSImportError, OSError) as exc:
         print(f"ERRO: {exc}", file=sys.stderr)
         return 2
