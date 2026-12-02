@@ -18,3 +18,25 @@ Snapshot `GTFS_557a3f15fb06a024`.
 SHA-256 `557a3f15fb06a0245184b5dac117e3814fd88f36c357730264f184bab8495fb1`.
 
 As capturas verificadas estão em [docs/images](docs/images/). A aceitação com feed municipal autorizado, dados observados e carga representativa está no [roteiro de evolução](docs/09_EVOLUCAO_PRODUTO.md).
+
+
+# Verificação da versão 0.2.1 — 01–02/12/2026
+
+Windows 11, Python 3.10.8 canônico, FastAPI 0.136.3, Pydantic 2.12.5, pytest 9.0.1, Playwright 1.61.0 (Chromium), tzdata 2025.2. Projeto executado na pasta do Google Drive (G:).
+
+| Checagem | Comando | Resultado |
+|---|---|---|
+| Baseline antes de alterar | `python -m pytest -q` | 29 passaram |
+| Suíte completa v0.2.1 | `python -m pytest -q` | **61 passaram** (29 + 30 aceite + 2 UI). ~4–6 min no Drive; o tempo é E/S do Drive |
+| Gerador demo v0.2 | `python scripts/build_demo_v02.py` | 9 tabelas GTFS + 2 CSV simulados + ZIP determinístico |
+| Migração do banco real | `migrate('runtime/sigtp.sqlite3')` | baseline 0001 detectada; 0002 aplicada; backup `runtime/backups/sigtp.20261202T191517696019Z.pre-0002.sqlite3`; `integrity_check = ok` |
+| Seed idempotente | `PYTHONPATH=backend python -m sigtp.seed` (2×) | sem duplicação |
+| Importação ZIP v0.2 | `python scripts/import_gtfs.py datasets/demo/demo_v02_gtfs_sintetico.zip --source ... --license-status confirmed_redistributable` | `GTFS_c831b423d249cb0a`, marcado sintético, fuso America/Sao_Paulo, 3 rotas, 8 paradas, 10 viagens, 2 shapes, 4 itinerários; reimportação → `already_imported` |
+| Materialização CLI | `python scripts/materialize.py GTFS_c831b423d249cb0a --from 2026-12-01 --to 2026-12-31` (2×) | 181 criadas; 2ª execução: 0 criadas, 181 presentes |
+| Feed sem fuso | `python scripts/materialize.py GTFS_557a3f15fb06a024 ...` | recusado com mensagem explícita |
+| C07 demo | — | CIRC-01: 0 / 600 / 1.100 / 1.700 / 2.200 m (PA repetido nas ocorrências 1 e 5); EX-550 V1: 0 / 600 / 1.400 / 2.000 / 2.800 m; EX-777 sem shape: NULL |
+| C09 demo | — | E55-N2440 (serviço 01/12, 24:40–25:10) → `2026-12-02T00:40–01:10-03:00`, data civil 02/12; 25/12 sem viagens (exceção); EVT só em 09/12 |
+| O1/Q2 demo 01/12 | `GET /api/v2/feeds/DEMO_V02_SINTETICO/operations?service_date=2026-12-01` | 8 elegíveis; 2 concluídas, 1 parcial, 1 cancelada confirmada, 4 sem evidência → O1 25,0 %, Q2 50,0 % (SINTETICO) |
+| UI Chromium 1280/375 px | `test_ui_playwright.py` | aba Operação renderiza; sem erro de console, sem requisição externa, sem rolagem horizontal. Capturas: `docs/images/operacao-desktop.png`, `operacao-mobile.png` |
+| Sintaxe JS | `node --check frontend/*.js` | ok |
+| Linux / Docker | — | **não executado nesta sessão** (sem ambiente Linux; Docker Desktop não iniciado). `run_linux.sh` e `Dockerfile` não mudaram de estrutura; `tzdata` adicionado ao requirements |

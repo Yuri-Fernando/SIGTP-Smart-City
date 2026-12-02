@@ -81,3 +81,7 @@ O catálogo executável fica em `backend/sigtp/catalog.py`. As perguntas complet
 ## 6. Critérios de conclusão do produto futuro
 
 Monitoramento de viagens observadas, papéis de acesso, PostGIS, mapa real com filtros por período, dados populacionais documentados, validação caminhável, processo de intervenção com estado/aceite, alertas, controle de versões e auditoria institucional. A integração com SPTrans dependerá dos termos de serviço e credenciais.
+
+## Atualização da fase final (v0.2.1): perguntas Q01–Q15
+
+O documento acadêmico v4.0 reorganizou as perguntas gerenciais em **Q01–Q15** (Q13 custo em relação à renda, Q14 segurança viária no entorno das paradas, Q15 acesso potencial a destinos essenciais). A lista vigente, com processos, classes, medida e situação de implementação, está em `backend/sigtp/catalog.py`, em `GET /api/v2/questions` e em `docs/MATRIZ_RASTREABILIDADE_V02.csv`. Perguntas Q01–Q15 não devem ser confundidas com os indicadores de qualidade Q1–Q3.

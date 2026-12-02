@@ -29,3 +29,19 @@
 **Isso prova melhoria?** Não. Uma intervenção exige linha de base comparável, execução validada e reavaliação, preferencialmente controles.
 
 **Qual seu diferencial?** Dicionário de métricas, rastreabilidade processo-dado-pergunta e transparência entre planejado/observado/estimado.
+
+
+## Roteiro com a demonstração v0.2.1 (fase final, 09/12/2026)
+
+Tudo offline: `python -m uvicorn sigtp.api:app --app-dir backend --port 8000`. Dizer em voz alta, no início da demo, que a rede e as execuções são **inventadas**.
+
+| Tempo | Conteúdo | Onde mostrar |
+|---|---|---|
+| 0–1 min | ODS 11 / Meta 11.2 e o problema de acesso | Painel executivo |
+| 1–2 min | Escopo: ônibus urbano, sem manutenção; planejado × realizado × acesso | Notice das abas |
+| 2–4 min | Fluxo P01–P11 e papéis; foco em P02–P05 | Rastreabilidade |
+| 4–6 min | **C07**: circular CIRC-01, PA repetido em 1 e 5, 0 → 2.200 m sobre o shape; EX-777 sem shape → NULL (não é linha reta nem caminhada). **C09**: E55-N2440, serviço 01/12, 25:10 → 02/12 01:10 | Operação v0.2: itinerário e tabela de instâncias/linha do tempo |
+| 6–8 min | Linha de base L1/L2 (95,7 → 95,2 %; 65,1 → 65,9 %; Parelheiros 78 → 79 %; Marsilac 31 → 31 %) como dado secundário; A1 ≠ IPTC ≠ 11.2.1 (não calculados). O1 = 25 % e Q2 = 50 % na demo: 4 viagens **sem evidência**, não canceladas | Painel executivo + KPIs da Operação |
+| 8–10 min | Riscos, lacunas (GTFS oficial, população, rede caminhável, AVL) e próximos passos v0.3–v0.6 | `docs/14_PLANO_V03_V06.md` |
+
+Plano B (se o protótipo falhar): capturas `docs/images/operacao-desktop.png` e `operacao-mobile.png`, verificadas em 02/12/2026.

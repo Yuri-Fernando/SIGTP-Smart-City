@@ -74,3 +74,10 @@ Exemplo exclusivamente didático: se M0=95,9% e um órgão pactuar objetivo 96,5
 - **Incerteza:** apresentar método, cobertura, missingness, cenários de sensibilidade, intervalos quando o desenho permitir, e vieses de dados.
 
 Nenhum ganho de cobertura calculado pelo `POST /api/demo/scenario/add-stop` é uma estimativa causal; é só resultado geométrico sobre uma fixture inventada.
+
+## Implementação v0.2.1 (fase final)
+
+- **O1** (`O1_SIGTP_v0.2`) e **Q2** (`Q2_SIGTP_v0.2`) são calculados por data de serviço sobre instâncias C09 `SCHEDULED`: O1 = concluídas comprovadas / elegíveis; Q2 = (concluídas + parciais + canceladas confirmadas) / elegíveis. `INDETERMINATE` e `NO_EVIDENCE` não contam como evidência suficiente nem como cancelamento. Sem instâncias → `NOT_CALCULABLE`. Endpoint: `GET /api/v2/feeds/{feed}/operations`. Na demo, a natureza é `SINTETICO`.
+- **C07** não é indicador: é a distância ao longo do itinerário do ônibus, usada como insumo operacional. Não deve ser confundida com os 500 m caminháveis do A1 nem com os 300 m em linha reta do IPTC. Método em `docs/adr/ADR-002-mapeamento-gtfs-dominio.md`.
+- **L1/L2** estão em C18 como `PUBLISHED_SECONDARY` (sem numerador/denominador), com grupo de comparabilidade `IPTC_2023_2024`; 2025 está em `IPTC_2025_metodo_atualizado`.
+- Demais fichas (A1–A8, O2–O4, G1, Q1, Q3, 11.2.1) estão registradas em C23 como `SPECIFIED_NOT_IMPLEMENTED` e aparecem como `NOT_CALCULABLE`.

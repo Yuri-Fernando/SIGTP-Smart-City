@@ -1,0 +1,85 @@
+tipo,id,nome,status,processos,classes_ou_persistencia,medida_ou_formula,observacao
+classe,C01,ÓrgãoGestor,NAO_IMPLEMENTADO,,—,,Sem adesão institucional; registrar quando houver órgão parceiro (v0.5)
+classe,C02,Operadora,PARCIAL,,agencies,,agency.txt do GTFS; vigência e vínculo C01 ausentes
+classe,C03,ZonaAnálise,PARCIAL,,zones,,Zonas sintéticas com centróide; polígonos/CRS/versão de malha na v0.3
+classe,C04,Linha,PARCIAL,,routes,,Linha por snapshot GTFS; vigência própria e status operacional ausentes
+classe,C05,Itinerário,IMPLEMENTADO,,itinerary_versions,,Variante = sentido + shape + sequência + regras de embarque; versão = snapshot
+classe,C06,PontoParada,PARCIAL,,stops,,location_type/parent_station; status e vigência próprios ausentes
+classe,C07,ParadaItinerário,IMPLEMENTADO,,itinerary_stops,,"Distância por trecho/acumulada sobre o shape, método, qualidade, NULL sem evidência"
+classe,C08,CalendárioServiço,IMPLEMENTADO,,calendar + feeds.timezone,,Fuso IANA no snapshot
+classe,C09,ViagemProgramada,IMPLEMENTADO,,scheduled_trip_instances,,"Data de serviço, instantes UTC/local, data civil, UNIQUE(modelo, data)"
+classe,C10,Veículo,PARCIAL,,vehicles,,Mínimo para alocação opcional e checagem de sobreposição; sem manutenção
+classe,C11,ExecuçãoViagem,IMPLEMENTADO,,trip_executions,,"Revisões, uma vigente, evidência obrigatória exceto INDETERMINATE"
+classe,C12,ObservaçãoPosição,NAO_IMPLEMENTADO,,—,,Depende de AVL autorizado (Olho Vivo) — v0.3/v0.5
+classe,C13,MediçãoDemanda,NAO_IMPLEMENTADO,,—,,Sem contagens agregadas autorizadas
+classe,C14,AvaliaçãoPonto,NAO_IMPLEMENTADO,,—,,Formulário de vistoria na v0.5
+classe,C15,Ocorrência,NAO_IMPLEMENTADO,,—,,Workflow P07 na v0.5
+classe,C16,AçãoMelhoria,NAO_IMPLEMENTADO,,—,,Workflow P08–P10 na v0.5
+classe,C17,MediçãoAcesso,NAO_IMPLEMENTADO,,—,,A1 exige rede caminhável C21/C29 e população C28 (v0.4)
+classe,C18,IndicadorHistórico,IMPLEMENTADO,,indicator_results,,Série IPTC publicada (sem numeradores inventados) e status NOT_CALCULABLE
+classe,C19,FonteDados,IMPLEMENTADO,,data_sources,,"Natureza: REAL_PUBLICADO, REAL_OBSERVADO, PLANEJADO, SINTETICO, PROXY_DERIVADO"
+classe,C20,Auditoria,PARCIAL,,audit_log,,"Trilha de importação, materialização e revisões; sem ator autenticado"
+classe,C21,RedeCaminhável,NAO_IMPLEMENTADO,,—,,OSM/GeoSampa + PostGIS na v0.4
+classe,C22,DestinoEssencial,NAO_IMPLEMENTADO,,—,,Insumo do A8 na v0.4
+classe,C23,VersãoMetodologia,IMPLEMENTADO,,indicator_methods,,Métodos publicados externos e do SIGTP com status
+classe,C24,Evidência,PARCIAL,,trip_executions.evidence,,Referência textual de evidência da execução; anexos/hash na v0.5
+classe,C25,ModeloViagem,IMPLEMENTADO,,trip_models,,"Trip GTFS recorrente, segundos de serviço"
+classe,C26,HorárioProgramadoParada,IMPLEMENTADO,,scheduled_stop_times,,Por ocorrência C07; exato/aproximado/não fornecido
+classe,C27,PassagemObservadaParada,IMPLEMENTADO,,observed_stop_passages,,FK para C07 do itinerário correto (gatilho)
+classe,C28,PopulaçãoEstrato,NAO_IMPLEMENTADO,,—,,Zonas demo têm população total sintética; estratos IBGE na v0.3
+classe,C29,SegmentoCaminhável,NAO_IMPLEMENTADO,,—,,v0.4
+classe,C30,IndicadorFonte,IMPLEMENTADO,,indicator_result_sources,,N:N resultado–fonte com papel
+classe,C31,ExceçãoCalendário,IMPLEMENTADO,,calendar_dates,,Adição/remoção aplicadas antes de gerar C09
+classe,C32,AtorResponsável,NAO_IMPLEMENTADO,,—,,Depende de RBAC (v0.5)
+classe,C33,MediçãoCusto,NAO_IMPLEMENTADO,,—,,Tarifa publicada ≠ custo domiciliar; fonte condicional
+classe,C34,EventoSegurança,NAO_IMPLEMENTADO,,—,,Fonte oficial georreferenciada condicional
+pergunta,Q01,Linhas/sentidos por bairro e faixa?,PARCIAL,"P02,P03","C03-C09,C25,C26,C31",Oferta vigente por interseção territorial e partidas elegíveis.,PARCIAL: oferta por data/faixa implementada (C09/C26); interseção territorial depende de polígonos C03 (v0.3)
+pergunta,Q02,Moradores com acesso a pé?,NAO_IMPLEMENTADO,"P01,P02,P03,P06","C03,C06,C07,C09,C17,C21,C23,C25,C26,C28,C29","A1; 500 m caminháveis, população sem duplicidade.",NAO_IMPLEMENTADO: rede caminhável C21/C29 e população C28 ausentes; A1 = NOT_CALCULABLE
+pergunta,Q03,Zonas com menor oferta/frequência?,PARCIAL,"P03,P06","C03,C06,C09,C17,C25,C26,C27,C28",A2/A5; planejado separado de observado.,PARCIAL: partidas programadas por data implementadas; A2/A5 por zona dependem de C03/C28
+pergunta,Q04,"Viagens concluídas, canceladas ou indeterminadas?",IMPLEMENTADO_DEMO,"P03,P04,P05","C09,C11,C19,C25,C31",O1/Q2; uma instância por data; ausência ≠ cancelamento.,IMPLEMENTADO_DEMO: O1/Q2 por data de serviço; dados de execução apenas sintéticos
+pergunta,Q05,Linhas com maior atraso de partida?,NAO_IMPLEMENTADO,"P04,P05,P06","C04,C09,C11,C25","O2 e P50/P90 do atraso em minutos, tolerância definida.",NAO_IMPLEMENTADO: tolerância não aprovada e sem AVL autorizado
+pergunta,Q06,Onde a regularidade é pior?,PARCIAL,"P04,P05,P06","C04,C05,C07,C09,C11,C26,C27",O3; pares conciliados por parada/sentido/faixa.,PARCIAL: C27 por ocorrência C07 implementado; O3 não calculado (sem série observada)
+pergunta,Q07,Duração P50/P90 por sentido/turno?,NAO_IMPLEMENTADO,"P04,P05,P06","C05,C09,C11,C25",O4; excluir registros inconclusivos.,NAO_IMPLEMENTADO: depende de execuções observadas
+pergunta,Q08,Pontos com barreiras?,NAO_IMPLEMENTADO,"P02,P06,P07","C06,C14,C15,C23,C24,C32",A4 e cobertura de vistoria.,NAO_IMPLEMENTADO: formulários C14/C24 previstos na v0.5
+pergunta,Q09,Diferenças de acesso por zona/grupo?,NAO_IMPLEMENTADO,"P01,P02,P03,P06","C03,C06,C17,C21,C23,C28,C29",A3; mesma base/método; estrato válido.,NAO_IMPLEMENTADO: depende de A1 e estratos C28
+pergunta,Q10,Reclamações recorrentes aguardando ação?,NAO_IMPLEMENTADO,"P07,P08,P09","C15,C16,C24,C32",Contar por tipo/prazo; sem identificação pública.,NAO_IMPLEMENTADO: workflow C15/C16 previsto na v0.5
+pergunta,Q11,Mudança após intervenção?,NAO_IMPLEMENTADO,"P09,P10","C09,C11,C16,C17,C18,C23,C30","A1/O1; antes/depois comparável, sem causalidade presumida.",NAO_IMPLEMENTADO: sem intervenção real; série C18 preparada
+pergunta,Q12,Resultados reproduzíveis?,PARCIAL,"P05,P06,P11","C18,C19,C20,C23,C30,C32",Q1–Q3; distinguir transcrição de reprodução.,PARCIAL: C18/C19/C23/C30 com natureza da evidência; série IPTC marcada como transcrição
+pergunta,Q13,Custo do transporte em relação à renda?,NAO_IMPLEMENTADO,"P01,P06","C03,C18,C23,C30,C33",A6; somente pesquisa válida; tarifa isolada não basta.,NAO_IMPLEMENTADO: sem pesquisa domiciliar autorizada
+pergunta,Q14,Segurança viária no entorno das paradas?,NAO_IMPLEMENTADO,"P01,P06","C03,C21,C29,C34,C18,C23",A7; cobertura e extensão válidas.,NAO_IMPLEMENTADO: sem fonte de sinistros georreferenciada e rede C21
+pergunta,Q15,Acesso potencial a destinos essenciais?,NAO_IMPLEMENTADO,"P02,P03,P06","C09,C21,C22,C25,C26,C28,C29,C23",A8; roteamento e tempo limite validados.,NAO_IMPLEMENTADO: roteamento caminhada–ônibus previsto na v0.4
+indicador,L1,Cobertura diurna IPTC (SPTrans),PUBLISHED_EXTERNAL,,,População ponderada do grid a até 300 m (linha reta) de ponto da rede diurna / população × 100 [%],
+indicador,L2,Cobertura noturna IPTC (SPTrans),PUBLISHED_EXTERNAL,,,População ponderada do grid a até 300 m (linha reta) de ponto da rede noturna / população × 100 [%],
+indicador,A1,Cobertura caminhável com oferta,SPECIFIED_NOT_IMPLEMENTED,,A1_SIGTP_WALK500_v1,100 × população alcançada uma vez por percurso caminhável ≤ 500 m a ponto ativo com oferta na data/faixa / população elegível [%],
+indicador,A2,Oferta temporal potencial,SPECIFIED_NOT_IMPLEMENTED,,A2_SIGTP_v1,100 × população com ponto alcançável com ≥ 1 partida programada na data/faixa / população elegível [%],
+indicador,A3,Equidade territorial,SPECIFIED_NOT_IMPLEMENTED,,A3_SIGTP_v1,A1_grupo − A1_referência [p.p.],
+indicador,A4,Paradas vistoriadas acessíveis,SPECIFIED_NOT_IMPLEMENTED,,A4_SIGTP_v1,100 × paradas vistoriadas aprovadas / paradas vistoriadas elegíveis (+ taxa de vistoria) [%],
+indicador,A5,Frequência programada e realizada,SPECIFIED_NOT_IMPLEMENTED,,A5_SIGTP_v1,partidas distintas por parada/linha/sentido e janela ÷ horas; programado e observado separados [partidas/h],
+indicador,A6,Comprometimento de renda,SPECIFIED_NOT_IMPLEMENTED,,A6_SIGTP_v1,"mediana de 100 × despesa mensal de ônibus ÷ renda domiciliar (pesos amostrais, renda > 0) [%]",
+indicador,A7,Segurança viária no entorno,SPECIFIED_NOT_IMPLEMENTED,,A7_SIGTP_v1,"sinistros registrados por km de rede caminhável avaliada, com gravidade e cobertura [sinistros/km]",
+indicador,A8,Acesso potencial a destinos essenciais,SPECIFIED_NOT_IMPLEMENTED,,A8_SIGTP_v1,100 × população que alcança destino da categoria em tempo máximo / população elegível [%],
+indicador,O1,Cumprimento comprovado,IMPLEMENTED,,O1_SIGTP_v0.2,100 × viagens programadas elegíveis com conclusão comprovada / viagens programadas elegíveis [%],
+indicador,O2,Pontualidade observada,SPECIFIED_NOT_IMPLEMENTED,,O2_SIGTP_v1,100 × partidas observadas dentro da tolerância aprovada / partidas observadas elegíveis [%],
+indicador,O3,Intervalo entre veículos,SPECIFIED_NOT_IMPLEMENTED,,O3_SIGTP_v1,P50/P90 de |intervalo observado − previsto| em pares correspondentes [min],
+indicador,O4,Tempo realizado de viagem,SPECIFIED_NOT_IMPLEMENTED,,O4_SIGTP_v1,P50/P90 de chegada real − partida real em viagens concluídas com relógios válidos [min],
+indicador,G1,Ações verificadas no prazo,SPECIFIED_NOT_IMPLEMENTED,,G1_SIGTP_v1,100 × ações vencidas no período concluídas e verificadas até o prazo / ações com prazo no período [%],
+indicador,Q1,Completude da fonte,SPECIFIED_NOT_IMPLEMENTED,,Q1_SIGTP_v1,100 × registros com campos obrigatórios válidos / registros elegíveis recebidos [%],
+indicador,Q2,Cobertura de observação,IMPLEMENTED,,Q2_SIGTP_v0.2,100 × viagens programadas elegíveis com evidência suficiente / viagens programadas elegíveis [%],
+indicador,Q3,Auditabilidade,SPECIFIED_NOT_IMPLEMENTED,,Q3_SIGTP_v1,"100 × indicadores publicados com fonte, método, valor, versão e num./den. (ou justificativa) / indicadores publicados [%]",
+indicador,11.2.1,Indicador ODS oficial,SPECIFIED_NOT_IMPLEMENTED,,UN_SDG_11_2_1_REFERENCE,"Metodologia ONU/UN-Habitat com desagregações por sexo, idade e deficiência [%]",
+regra,R01,Identificadores e temporalidade,PARCIAL,,,,"PK/FK, vigência de feed e versões imutáveis de itinerário; vigência de linha (C04) ainda não modelada"
+regra,R02,Planejado × realizado × estimado,IMPLEMENTADO,,,,evidence_nature em C19/C18; C09 separado de C11
+regra,R03,Registro faltante,IMPLEMENTADO,,,,NULL/NOT_CALCULABLE/NO_EVIDENCE distintos de zero
+regra,R04,Sequência e geografia,IMPLEMENTADO,,,,"UNIQUE(itinerário, ordem), repetição permitida, acumulada não decrescente, método e CRS"
+regra,R05,Viagem do veículo × corrida do passageiro,IMPLEMENTADO,,,,nenhuma tabela de passageiro nominal
+regra,R06,GPS e bilhetagem condicionais,IMPLEMENTADO,,,,execução opcional; ausência = NO_EVIDENCE
+regra,R07,Comparação antes/depois,PARCIAL,,,,grupo de comparabilidade no método C23; comparação automática não implementada
+regra,R08,Segurança,NAO_IMPLEMENTADO,,,,sem RBAC (v0.5); escrita via CLI local; API v2 só leitura + materialização idempotente
+regra,R09,Acessibilidade ≠ proximidade,IMPLEMENTADO,,,,proxy por centróide rotulado; A1 NOT_CALCULABLE
+regra,R10,Governança,NAO_IMPLEMENTADO,,,,sem fluxo de aprovação (v0.5)
+regra,R11,Instância diária,IMPLEMENTADO,,,,"UNIQUE(modelo, data), exceções aplicadas, job idempotente"
+regra,R12,Horários,IMPLEMENTADO,,,,"segundos de serviço >24h, referência meio-dia−12h, data civil separada"
+regra,R13,Execução,IMPLEMENTADO,,,,"uma revisão vigente, cancelamento exige evidência, C27→C07 por gatilho"
+regra,R14,Proveniência,IMPLEMENTADO,,,,C19 com natureza; C30 N:N; método C23
+regra,R15,Estratos e unidades,PARCIAL,,,,estrato em C18; C28 não implementado
+regra,R16,Integridade das ações,NAO_IMPLEMENTADO,,,,C16 previsto na v0.5
