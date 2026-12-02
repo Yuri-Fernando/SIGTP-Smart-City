@@ -79,7 +79,7 @@ Este pacote é uma base de engenharia já executável, **não um sistema urbano 
 
 **Aceite:** impacto demonstrado por métricas definidas antes do teste e custo operacional viável. Sem resultados observados, não declarar sucesso urbano.
 
-## Priorização imediata para Claude Code
+## Priorização imediata (registro de 18/11/2026)
 
 1. Auditar README/código/testes e executar tudo localmente.
 2. Corrigir defeitos concretos identificados, mantendo 19 testes ou mais.

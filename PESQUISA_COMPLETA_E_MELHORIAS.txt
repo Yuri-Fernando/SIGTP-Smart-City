@@ -324,7 +324,7 @@ Não é indicador UN-Habitat, não reproduz buffers SPTrans sobre grid IBGE,
 nem rede caminhável. O módulo chama-se centroid_coverage explicitamente.
 
 ==========================================================================
-7. IMPLEMENTAÇÃO IMEDIATA RECOMENDADA (CLAUDE CODE)
+7. IMPLEMENTAÇÃO IMEDIATA RECOMENDADA
 ==========================================================================
 
 P0 (obrigatório):
@@ -488,10 +488,9 @@ API:
   GET /api/network/{feed_id}/routes — rotas do feed
   GET /api/network/{feed_id}/departures?service_date=2026-11-18&hour=7
 
-GUIA DO AGENTE:
-  .claude/CLAUDE.md
-  AGENTS.md
+DOCUMENTAÇÃO DE CONTINUAÇÃO:
   docs/09_EVOLUCAO_PRODUTO.md
+  docs/14_PLANO_V03_V06.md
 
 ==========================================================================
 13. CONCLUSÃO TÉCNICA

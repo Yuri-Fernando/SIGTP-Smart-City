@@ -19,6 +19,13 @@ GTFS*.zip
 # Material de trabalho local e artefatos da sessão
 /academic/*.docx
 /SIGTP_SmartCity_ODS11_Projeto_Tecnico_Completo_v0.1.zip
-/PESQUISA_SIGTP_ODS11_FONTES_MELHORIAS_E_CLAUDE_CODE.txt
-/PROMPT_CLAUDE_CODE.txt
+/PESQUISA_SIGTP_*.txt
 /.deepeval/
+
+# Notas de trabalho e configuração local de ferramentas (não versionadas)
+/.claude/
+/AGENTS.md
+/PROMPT_*.txt
+/ANALISE_MESTRA_SIGTP_FASE_FINAL.txt
+/docs/ANALISE_MESTRA_SIGTP_FASE_FINAL.txt
+/*.docx
