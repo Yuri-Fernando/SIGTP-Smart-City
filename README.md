@@ -385,6 +385,22 @@ série longitudinal → modelos que superem os baselines nas mesmas dobras; cen�
 - **F6 — Simulação e previsão** 🟡 Parcial — v0.6.0; só baselines, sem modelo treinado.
 - **F7 — Carga e validação com dados reais** ⏳ Planejada — depende de autorização.
 
+### Roadmap futuro (a implementar)
+
+Fases planejadas depois da v0.6.0, em ordem de dependência. Nada abaixo está implementado. Cada fase só é considerada concluída com código, migration, testes, documentação e evidência de execução registrada em `VERIFICACAO_AMBIENTE.md`.
+
+| Fase | Escopo | Depende de | Critério de pronto |
+|---|---|---|---|
+| **F7 — Dados reais** (v0.7) | GTFS oficial da SPTrans (termos aceitos) carregado pelo ETL; validador MobilityData; população do IBGE (Censo 2022) e limites do GeoSampa; malha de pedestres do OSM com atribuição ODbL | Autorização e aceite de termos pelo autor | Execuções `CURATED`; relatório do validador anexado; % de C07 com distância medida; A1 real por distrito, com Parelheiros e Marsilac comparados ao IPTC sem forçar igualdade |
+| **F8 — GIS em escala** (v0.8) | PostGIS opt-in via Docker Compose, índice espacial para *snapping*, projeção métrica SIRGAS 2000 / UTM 23S, comparação com o cálculo esférico | F7 (rede real) e Docker disponível | Suíte passando nos dois backends; A1 municipal em menos de 30 s (critério do ADR-003) |
+| **F9 — Operação observada** (v0.9) | Coleta autorizada da API Olho Vivo; *map matching* GPS → viagem datada (C12 → C09/C11) com incerteza; tolerância de pontualidade aprovada pelo gestor; O2, O3 e O4 com dados reais | Token Olho Vivo e acordo de uso | Eventos conciliados × não conciliados reportados; Q2 publicado junto de O1/O2 |
+| **F10 — Indicadores restantes** (v0.10) | A6 custo × renda (C33, pesquisa autorizada), A7 segurança viária no entorno (C34, fonte oficial georreferenciada), A8 destinos essenciais (C22 + roteamento caminhada–ônibus–caminhada), órgão gestor (C01) e demanda agregada (C13) | F7 e fontes autorizadas | Cada indicador com ficha C23, fixture calculada à mão e `NOT_CALCULABLE` quando a fonte faltar |
+| **F11 — GTFS completo** | `frequencies.txt` com `exact_times=1`, `transfers.txt`, `pathways.txt` e tarifas | — | Testes de importação para cada arquivo; nenhum horário-modelo tratado como partida real |
+| **F12 — Uso público seguro** | TLS, rotação de chaves, política de retenção, revisão LGPD, limite de taxa compartilhado, painel público agregado; Linux, Docker e CI verificados | Decisão de implantação e custo autorizados | Checklist de segurança aprovado; nenhuma informação pessoal exposta; CI verde |
+| **F13 — Apoio à decisão avançado** | Previsão de demanda/ETA que supere os baselines nas mesmas dobras; cenários de frota com demanda, custo operacional e capacidade | Série longitudinal real (≥ 12 meses recomendado) | Métricas fora da amostra, calibração e estabilidade por região; cenários continuam rotulados como simulação |
+
+Decisões pendentes do autor, que destravam o roadmap: escolha da licença do código, aceite dos termos do GTFS SPTrans, pedido do token Olho Vivo e reconferência online da série IPTC distrital. O passo a passo com comandos está em [🏁 Como finalizar o projeto](#-como-finalizar-o-projeto-checklist-executável).
+
 ---
 
 ## 🕓 Histórico e Mudanças
