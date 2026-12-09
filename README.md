@@ -8,7 +8,7 @@
 [![Testes locais](https://img.shields.io/badge/testes%20locais-79%20aprovados-0a8a0a)](VERIFICACAO_AMBIENTE.md)
 [![Navegador](https://img.shields.io/badge/Chromium-1280px%20%2B%20375px-2a78d6)](VERIFICACAO_AMBIENTE.md)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-v0.6.0-4a5563)
-[![Licenciamento](https://img.shields.io/badge/licen%C3%A7a-a%20definir-4a5563)](LICENCIAMENTO_A_DEFINIR.md)
+[![license](https://img.shields.io/badge/license-MIT-4a5563)](LICENSE)
 
 <p align="center">
   <a href="docs/images/acesso-desktop.png"><img src="docs/images/acesso-desktop.png" width="88%" alt="Aba Acesso e cenários do SIGTP: A1 pela rede caminhável comparado à linha reta, A2, A3, mapa de zonas alcançadas a pé com barreira, sensibilidade, métricas operacionais e cenário de frota"></a>
@@ -444,7 +444,7 @@ O código está pronto para receber dados reais. O que falta depende de decisõe
 
 | # | Passo | Responsável | Como fazer | Critério de pronto |
 |---|---|---|---|---|
-| 1 | Decidir a licença do código | Autor | Escolher, por exemplo, MIT ou Apache-2.0, criar `LICENSE` e atualizar `LICENCIAMENTO_A_DEFINIR.md` | Arquivo `LICENSE` versionado |
+| 1 | Decidir a licença do código | Autor | ✅ Concluído: MIT, arquivo `LICENSE` versionado | Arquivo `LICENSE` versionado |
 | 2 | Obter o GTFS oficial da SPTrans | Autor | Cadastro no portal de desenvolvedores da SPTrans, leitura e aceite dos termos, download do ZIP | Termos e data de acesso registrados; ZIP fora do git |
 | 3 | Carregar o GTFS real | Técnico | `python scripts/sigtp_cli.py etl-gtfs SPTrans.zip --source "SPTrans GTFS <data>" --license internal_only` | Execução `CURATED` (ou quarentena lida e resolvida) |
 | 4 | Validar com ferramenta oficial | Técnico | Rodar o MobilityData GTFS Validator no mesmo ZIP e anexar o relatório | Divergências documentadas |
@@ -616,4 +616,4 @@ Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 ## Licença
 
-O licenciamento do código original está **a definir** pelo autor; nenhuma licença open source é presumida. A distribuição local do Leaflet mantém sua [licença BSD-2-Clause](frontend/vendor/leaflet/LICENSE). Regras para código, documentação e fontes de dados: [LICENCIAMENTO_A_DEFINIR.md](LICENCIAMENTO_A_DEFINIR.md).
+MIT — ver [LICENSE](LICENSE).
