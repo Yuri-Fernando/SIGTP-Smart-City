@@ -11,7 +11,7 @@
 [![license](https://img.shields.io/badge/license-MIT-4a5563)](LICENSE)
 
 <p align="center">
-  <a href="docs/images/acesso-desktop.png"><img src="docs/images/acesso-desktop.png" width="88%" alt="Aba Acesso e cenários do SIGTP: A1 pela rede caminhável comparado à linha reta, A2, A3, mapa de zonas alcançadas a pé com barreira, sensibilidade, métricas operacionais e cenário de frota"></a>
+  <a href="docs/images/acesso-desktop.png"><img src="docs/images/acesso-desktop.png" width="100%" alt="Aba Acesso e cenários do SIGTP: A1 pela rede caminhável comparado à linha reta, A2, A3, mapa de zonas alcançadas a pé com barreira, sensibilidade, métricas operacionais e cenário de frota"></a>
   <br>
   <sub>Aba “Acesso e cenários” (v0.4–v0.6) em Chromium a 1280 px. Território, população, rede e operação são <b>inteiramente sintéticos</b>.</sub>
 </p>
@@ -112,67 +112,177 @@ As conclusões que orientaram o código:
 
 ## 🏗️ Arquitetura
 
+O backend é um pacote Python único (`backend/sigtp/`) sobre SQLite. Cada fonte entra por um carregador que grava um snapshot imutável, valida tudo antes de curar e manda o lote inteiro para a quarentena se houver problema bloqueante. Os indicadores são calculados a partir das tabelas curadas e expostos pela API FastAPI, que também serve o painel estático (`/static`, Leaflet local, sem CDN).
+
 ### Sistema
 
 ```mermaid
-flowchart LR
-    OBS["Agregados SPTrans<br/>REAL_PUBLICADO"] --> SEED["Bootstrap idempotente"]
-    DEMO["Demos sintéticas<br/>GTFS · território · rede"] --> SEED
-    ZIP["GTFS ZIP local"] --> ETL["ETL raw → validado → curado<br/>manifest · quarentena"]
-    GEO["GeoJSON / CSV<br/>zonas · população · rede"] --> ETL
-    OV["API Olho Vivo<br/>(token próprio)"] -.-> CLIOV["CLI de coleta"]
-    MIG["Migrations 0001–0005<br/>+ backup verificado"] --> DB[("SQLite")]
-    SEED --> DB
-    ETL --> DB
-    CLIOV -.-> DB
-    DB --> DOM["Domínio C05–C27<br/>materialização C09"]
-    DB --> ACC["Acesso A1–A3<br/>rede caminhável"]
-    DB --> MET["Métricas A5 · O1–O4 · Q1–Q3"]
-    DB --> GOV["Governança P07–P11<br/>RBAC"]
-    DB --> SIM["Simulação de frota<br/>baselines de previsão"]
-    DOM & ACC & MET & GOV & SIM --> API["FastAPI · /api · /api/v2"]
-    API --> UI["Painel web (Leaflet local)"]
+flowchart TB
+    subgraph fontes["Fontes"]
+        obs["Indicadores SPTrans 2023–2025<br/>REAL_PUBLICADO"]
+        demo["Demos sintéticas<br/>datasets/demo · demo_v02 · demo_v04"]
+        zip["GTFS ZIP local"]
+        geo["GeoJSON / CSV<br/>zonas · população · rede"]
+        ov["API Olho Vivo<br/>(token próprio)"]
+    end
+    subgraph ingestao["Ingestão"]
+        seed["seed.py<br/>bootstrap idempotente"]
+        etl["etl.py<br/>raw → validado → curado · Q1"]
+        quar["Quarentena<br/>etl_quarantine"]
+        cliov["olhovivo.py<br/>coleta C12"]
+    end
+    subgraph banco["Banco"]
+        mig["migrate.py<br/>0001–0005 + backup"]
+        db[("SQLite")]
+    end
+    subgraph calculo["Domínio e cálculo"]
+        dom["gtfs · itinerary · materialize<br/>C05 · C07 · C25 · C26 → C09"]
+        exe["execution.py<br/>C11 · C27"]
+        acc["walknet · access<br/>A1 · A2 · A3"]
+        met["indicators · opsmetrics<br/>O1–O4 · A5 · Q2 · Q3"]
+        gov["governance.py<br/>RBAC · P07–P11 · A4 · G1"]
+        sim["scenario · forecast<br/>SIMULACAO"]
+    end
+    subgraph saida["Exposição"]
+        api["FastAPI<br/>/api · /api/v2"]
+        ui["Painel web<br/>Leaflet local · 7 abas"]
+    end
+
+    obs --> seed
+    demo --> seed
+    seed -->|"demos pelos mesmos carregadores"| etl
+    zip --> etl
+    geo --> etl
+    etl -.->|"problema bloqueante"| quar
+    ov -.-> cliov
+    mig --> db
+    seed --> db
+    etl -->|"curado + manifest"| db
+    cliov -.-> db
+    db --> dom
+    db --> exe
+    db --> acc
+    db --> met
+    db --> gov
+    db --> sim
+    dom --> api
+    exe --> api
+    acc --> api
+    met --> api
+    gov --> api
+    sim --> api
+    api --> ui
 ```
+
+| Camada | Arquivos | O que faz |
+|---|---|---|
+| Fontes | `datasets/observed/sptrans_indicators_2023_2025.csv` | Indicadores publicados, transcritos com fonte (`REAL_PUBLICADO`) |
+| | `datasets/demo/` (CSV + ZIP) | Laboratório sintético da v0.1 (`DEMO_2026_FAKE`) |
+| | `datasets/demo_v02/` (GTFS + execuções e passagens simuladas) | Demo operacional `DEMO_V02_SINTETICO` |
+| | `datasets/demo_v04/` (`zones.geojson`, `population.csv`, `walk_network.geojson`) | Território `DEMO` e rede `DEMO_WALK_V04`, com rio fictício |
+| | `datasets/manifests/CATALOGO_FONTES.csv` | Catálogo de fontes (registro via `register-source`) |
+| | GTFS oficial e Olho Vivo | Bloqueados: aceite de termos e token próprio |
+| Geração das demos | `scripts/build_demo_gtfs.py`, `build_demo_v02.py`, `build_demo_v04.py`, `generate_demo_data.py` | Constroem os dados sintéticos de forma reprodutível |
+| Ingestão | `seed.py`, `etl.py`, `gtfs.py`, `territory.py`, `walknet.py`, `olhovivo.py` | Bootstrap, snapshot raw com SHA-256, validação, quarentena, curadoria |
+| Banco | `migrate.py`, `db.py`, `migrations/0001`–`0005` | Migrations aditivas com backup verificado antes de alterar um banco existente |
+| Cálculo | `itinerary.py`, `timeutil.py`, `schedule.py`, `materialize.py`, `execution.py`, `access.py`, `indicators.py`, `opsmetrics.py`, `governance.py`, `scenario.py`, `forecast.py`, `geo.py`, `catalog.py` | Domínio, indicadores, governança, simulação e rastreabilidade |
+| Exposição | `api.py` (`/api`), `api_v2.py`, `api_analytics.py`, `api_gov.py` (`/api/v2`), `frontend/` | Rotas v0.1 preservadas, domínio, análises somente leitura, governança com `X-API-Key` |
+| Operação | `scripts/sigtp_cli.py`, `import_gtfs.py`, `materialize.py`, `ingest_executions.py`, `export_traceability.py`, `run_windows.ps1`, `run_linux.sh` | CLI (`etl-gtfs`, `load-zones`, `load-population`, `load-walk`, `register-source`, `access`, `scenario`, `olhovivo-collect`, `actor-create`, `actor-revoke`, `backup`) e scripts de execução |
+
+| Migration | Tabelas criadas |
+|---|---|
+| `0001_baseline_v01.sql` | Linha de base v0.1: `feeds`, `gtfs_imports`, `routes`, `stops`, `trips`, `stop_times`, `calendar`, `calendar_dates`, `zones`, `operational_events`, `provenance`, `published_indicators`, `audit_log` |
+| `0002_v02_dominio.sql` | Domínio v0.2: `agencies`, `feed_info`, `shapes`, `data_sources`, `itinerary_versions`, `itinerary_stops`, `trip_models`, `scheduled_stop_times`, `vehicles`, `materialization_runs`, `scheduled_trip_instances`, `trip_executions`, `observed_stop_passages`, `indicator_methods`, `indicator_results`, `indicator_result_sources` |
+| `0003_v03_etl_territorio.sql` | ETL e território: `etl_runs`, `etl_quarantine`, `zone_versions`, `population_strata`, `avl_observations` |
+| `0004_v04_rede_caminhavel_acesso.sql` | Rede e acesso: `walk_networks`, `walk_nodes`, `walk_segments`, `access_measurements` |
+| `0005_v05_governanca.sql` | Governança: `actors`, `api_keys`, `stop_assessments`, `occurrences`, `improvement_actions`, `evidences` |
 
 ### Pipeline de dados e cálculo
 
-```text
-Fonte local (ZIP / GeoJSON / CSV)
-  ↓ store_raw: runtime/raw/<sha256>.<ext>  (imutável)
-  ↓ validação completa ── problema bloqueante → QUARANTINED (etl_quarantine), nada curado
-  ↓ curadoria em transação única + manifest (runtime/manifests/<sha256>.json)
-GTFS → C05 itinerário · C07 ocorrências e distâncias · C25 modelos · C26 horários
-     → materialize → C09 viagens datadas (UTC, local, data civil)
-     → ingestão (CLI ou API autenticada) → C11 execuções · C27 passagens
-Território → C03 zonas · C28 estratos      Rede → C21 rede · C29 segmentos (barreiras)
-  ↓
-A1/A2/A3 (Dijkstra multiorigem, ≤ limiar, população no centróide) → C17 → C18/C30
-A5 · O1 · O2 · O3 · O4 · Q1 · Q3 · A4 · G1   (NOT_CALCULABLE sem base)
-  ↓
-Cenário de frota (SIMULACAO, nada gravado) · baselines de previsão (só REAL_OBSERVADO)
+```mermaid
+flowchart TB
+    subgraph ing["Ingestão (etl.py)"]
+        src["Fonte local<br/>ZIP · GeoJSON · CSV"]
+        raw["store_raw<br/>snapshot imutável SHA-256"]
+        val{"Validação completa"}
+        quar["QUARANTINED<br/>nada é curado"]
+        cur["Curadoria em transação<br/>+ manifest"]
+    end
+    subgraph gtfsd["Domínio GTFS"]
+        itn["C05 · C07 · C25 · C26"]
+        mat["materialize<br/>C09 viagens datadas"]
+        exe["Ingestão CLI ou API<br/>C11 · C27"]
+    end
+    subgraph terr["Território e rede"]
+        zon["C03 zonas · C28 estratos"]
+        net["C21 rede · C29 segmentos"]
+    end
+    subgraph indic["Indicadores"]
+        acc["A1 · A2 · A3<br/>Dijkstra multiorigem"]
+        per["C17 → C18 / C30"]
+        ops["A5 · O1–O4 · Q1 · Q3<br/>A4 · G1"]
+    end
+    subgraph decisao["Apoio à decisão"]
+        cen["Cenário de frota<br/>SIMULACAO"]
+        prev["Baselines de previsão<br/>só REAL_OBSERVADO"]
+    end
+
+    src --> raw
+    raw --> val
+    val -->|"bloqueante"| quar
+    val -->|"ok"| cur
+    cur --> itn
+    cur --> zon
+    cur --> net
+    itn --> mat
+    mat --> exe
+    mat --> acc
+    zon --> acc
+    net --> acc
+    acc --> per
+    exe --> ops
+    acc --> cen
+    exe -.->|"série real"| prev
 ```
+
+| Etapa | Códigos | Detalhe |
+|---|---|---|
+| Snapshot raw | — | `store_raw` grava `runtime/raw/<sha256>.<ext>`, imutável; reprocessar o mesmo conteúdo não duplica nada |
+| Validação | Q1 | Validação completa antes de curar; problema bloqueante → `QUARANTINED` (`etl_quarantine`), nada curado; Q1 por execução |
+| Curadoria | — | Transação única + manifest `runtime/manifests/<sha256>.json` |
+| Domínio GTFS | C05 · C07 · C25 · C26 | C05 itinerário · C07 ocorrências e distâncias sobre o traçado · C25 modelos · C26 horários |
+| Materialização | C09 (de C25 × C08 + C31) | `materialize` cria as viagens datadas com instante UTC, horário local e data civil |
+| Execução | C11 · C27 | Ingestão pelo CLI ou pela API autenticada: C11 execuções, C27 passagens; posições AVL em C12 como não conciliadas |
+| Território | C03 · C28 | Zonas e estratos de população versionados |
+| Rede | C21 · C29 | Rede caminhável e segmentos, com barreiras |
+| Acesso | A1 · A2 · A3 → C17 → C18 / C30 | Dijkstra multiorigem pela rede, ≤ limiar, população no centróide contada uma vez |
+| Métricas | A5 · O1 · O2 · O3 · O4 · Q1 · Q3 · A4 · G1 (Q2 junto de O1) | `NOT_CALCULABLE` quando falta base |
+| Apoio à decisão | — | Cenário de frota (`SIMULACAO`, nada gravado) · baselines de previsão (só `REAL_OBSERVADO`) |
 
 ### Módulos
 
-| Módulo | Função | Teste principal |
+| Módulo | Função | Teste |
 |---|---|---|
-| `migrate.py`, `migrations/0001–0005` | Migrations aditivas, baseline v0.1, backup verificado | `test_migration_from_v01_*`, `test_fresh_database_*` |
+| `migrate.py`, `migrations/0001–0005` | Migrations aditivas, baseline v0.1, backup verificado | `test_migration_from_v01_database_keeps_data_and_marks_legacy_events`, `test_fresh_database_applies_all_migrations` |
+| `db.py`, `seed.py` | Conexão SQLite; bootstrap idempotente das fontes publicadas e das demos | `test_seed_separates_sources`, `test_observed_and_demo_are_not_mixed` |
 | `gtfs.py` | Importador GTFS validado (agency, shapes, feed_info, regras de embarque, location_type) | `test_import_v02_*`, `test_gtfs.py` |
+| `schedule.py` | Datas de serviço GTFS e precedência das exceções do calendário | `test_schedule.py` |
 | `itinerary.py` | C05/C07/C25/C26, projeção no shape, verificação de unidade | `test_c07_*` |
-| `timeutil.py`, `materialize.py` | Tempo de serviço, fuso, C09 idempotente | `test_c09_*`, `test_timezone_and_dst_*` |
-| `execution.py` | C11/C27: revisões, evidência, idempotência, veículo | `test_c11_*`, `test_c27_*` |
-| `indicators.py` | C18/C19/C23/C30, O1/Q2 | `test_iptc_series_*`, `test_absence_of_evidence_*` |
-| `etl.py` | Raw imutável, manifest, quarentena, Q1 | `test_etl_*` |
-| `territory.py` | C03/C28 a partir de GeoJSON/CSV | `test_territory_loaders_*` |
-| `olhovivo.py` | Cliente Olho Vivo e armazenamento C12 | `test_olhovivo_*` |
-| `walknet.py` | C21/C29, componentes, barreiras, *snapping*, Dijkstra | `test_walk_network_*` |
-| `access.py` | A1/A2/A3, estratos, sensibilidade, persistência C17 | `test_a1_*`, `test_a2_a3_*` |
-| `opsmetrics.py` | A5, O2, O3, O4, Q3 (*nearest-rank*) | `test_operational_metrics_*` |
-| `governance.py` | RBAC, P07–P11, C14/C15/C16/C24/C32, A4, G1 | `test_full_workflow_*`, `test_separation_*` |
-| `scenario.py` | Alocação exata de frota, Pareto | `test_frequency_scenario_*` |
-| `forecast.py` | Baselines com *rolling origin* | `test_forecast_harness_*` |
+| `timeutil.py`, `materialize.py` | Tempo de serviço, fuso, C09 idempotente | `test_c09_*`, `test_timezone_and_dst_follow_gtfs_reference` |
+| `execution.py` | C11/C27: revisões, evidência, idempotência, veículo | `test_c11_*`, `test_c27_*`, `test_vehicle_cannot_overlap_two_current_executions` |
+| `indicators.py` | C18/C19/C23/C30, O1/Q2 | `test_iptc_series_preserved_without_invented_numerators`, `test_absence_of_evidence_is_not_cancellation` |
+| `etl.py` | Raw imutável, manifest, quarentena, Q1 | `test_etl_raw_manifest_curated_and_idempotent`, `test_etl_quarantines_invalid_snapshot_without_curating` |
+| `territory.py` | C03/C28 a partir de GeoJSON/CSV | `test_territory_loaders_quarantine_and_metrics` |
+| `olhovivo.py` | Cliente Olho Vivo e armazenamento C12 | `test_olhovivo_blocked_without_token_and_robust_with_fake_transport` |
+| `walknet.py` | C21/C29, componentes, barreiras, *snapping*, Dijkstra | `test_walk_network_topology_and_hand_calculated_path` |
+| `access.py` | A1/A2/A3, estratos, sensibilidade, persistência C17 | `test_a1_walk_vs_straight_line_with_hand_checked_zones`, `test_a2_a3_strata_sensitivity_and_persistence` |
+| `opsmetrics.py` | A5, O2, O3, O4, Q3 (*nearest-rank*) | `test_operational_metrics_hand_calculated` |
+| `governance.py` | RBAC, chaves PBKDF2, limite de taxa, P07–P11, C14/C15/C16/C24/C32, A4, G1 | `test_keys_are_hashed_and_revocable`, `test_full_workflow_p07_to_p10_with_rbac`, `test_separation_of_duties_and_db_checks`, `test_assessments_a4_and_authenticated_execution`, `test_rate_limiter_sliding_window` |
+| `scenario.py` | Alocação exata de frota, Pareto | `test_frequency_scenario_is_simulation_within_fleet` |
+| `forecast.py` | Baselines com *rolling origin* | `test_forecast_harness_only_baselines_and_guards` |
+| `geo.py` | Proxy por centróide da v0.1, explicitamente limitado (não é o 11.2.1) | `test_geo.py` |
 | `catalog.py` | Rastreabilidade C01–C34, Q01–Q15, R01–R16, indicadores | `test_api_v2_contracts` |
-| `api.py`, `api_v2.py`, `api_analytics.py`, `api_gov.py` | Rotas preservadas, domínio, análises, governança | testes de API |
+| `api.py`, `api_v2.py`, `api_analytics.py`, `api_gov.py` | Rotas preservadas, domínio, análises, governança | `test_endpoints_and_docs`, `test_api_v2_contracts`, `test_analytics_api_and_exports` |
 | `frontend/*.js` | Painel com 7 abas | `test_ui_playwright.py` |
 
 ---
@@ -190,14 +300,23 @@ Cenário de frota (SIMULACAO, nada gravado) · baselines de previsão (só REAL_
 
 Fluxo da demonstração:
 
-```text
-DEMO_V02_SINTETICO (3 linhas, 8 paradas, 2 shapes, 4 itinerários, 10 modelos, 181 viagens em dez/2026)
-  ↓ 01/12: 2 concluídas · 1 parcial · 1 cancelada confirmada · 4 sem evidência → O1 25,0 % · Q2 50,0 %
-Território DEMO (181 zonas, 71.590 hab.) + rede DEMO_WALK_V04 (783 nós, 2 componentes, rio com 1 ponte)
-  ↓ A1 01/12 = 37,74 % (linha reta seria 53,81 %) · sábado 18,23 % · A2 7–9h 30,96 % · A3 −46,31 p.p.
-  ↓ O2 3/3 (tolerância de demonstração) · O4 P50/P90 16,17/31,5 min · Q3 100 %
-Cenário frota 8 → CIRC-01 10 min (3 veículos) + EX-550 15 min (5 veículos) · SIMULACAO
+```mermaid
+flowchart LR
+    feed["DEMO_V02_SINTETICO<br/>181 viagens em dez/2026"] --> op["Operação 01/12<br/>O1 · Q2"]
+    terr["Território DEMO<br/>+ rede DEMO_WALK_V04"] --> ac["Acesso<br/>A1 · A2 · A3"]
+    op --> met["Métricas<br/>O2 · O4 · Q3"]
+    ac --> cen["Cenário frota 8<br/>SIMULACAO"]
+    met --> cen
 ```
+
+| Etapa | Entrada | Resultado |
+|---|---|---|
+| Feed demo | `DEMO_V02_SINTETICO`: 3 linhas, 8 paradas, 2 shapes, 4 itinerários, 10 modelos, 181 viagens em dez/2026 | — |
+| Operação 01/12 | 2 concluídas · 1 parcial · 1 cancelada confirmada · 4 sem evidência | O1 25,0 % · Q2 50,0 % |
+| Território e rede | Território DEMO (181 zonas, 71.590 hab.) + rede `DEMO_WALK_V04` (783 nós, 2 componentes, rio com 1 ponte) | — |
+| Acesso | Dijkstra pela rede | A1 01/12 = 37,74 % (linha reta seria 53,81 %) · sábado 18,23 % · A2 7–9h 30,96 % · A3 −46,31 p.p. |
+| Métricas | Execuções e passagens da demo | O2 3/3 (tolerância de demonstração) · O4 P50/P90 16,17/31,5 min · Q3 100 % |
+| Cenário | Frota de 8 veículos | CIRC-01 10 min (3 veículos) + EX-550 15 min (5 veículos) · `SIMULACAO` |
 
 ---
 
@@ -270,11 +389,17 @@ Detalhamento por item do plano: [docs/16_ENTREGAS_V03_V06.md](docs/16_ENTREGAS_V
 
 ## 🧪 Desenvolvimento Experimental
 
-```text
-Entrega 0 (auditoria, 29 testes) → Entrega 1 (C07/C09/C11, 61 testes)
-  → v0.3 ETL/território/Olho Vivo → v0.4 rede + A1–A3 + métricas → v0.5 governança → v0.6 simulação/previsão
-  → 79 testes · migração do banco real 0001→0005 · capturas em Chromium · documentação
+```mermaid
+flowchart LR
+    e0["Entrega 0<br/>auditoria · 29 testes"] --> e1["Entrega 1<br/>C07/C09/C11 · 61 testes"]
+    e1 --> v3["v0.3<br/>ETL · território · Olho Vivo"]
+    v3 --> v4["v0.4<br/>rede · A1–A3 · métricas"]
+    v4 --> v5["v0.5<br/>governança"]
+    v5 --> v6["v0.6<br/>simulação · previsão"]
+    v6 --> fim["79 testes<br/>banco real 0001→0005"]
 ```
+
+Ao fim da v0.6: 79 testes, migração do banco real 0001→0005, capturas em Chromium e documentação.
 
 **Achados reais (não plantados):**
 
@@ -333,13 +458,23 @@ Execução local de 01–02/12/2026 (Windows 11, Python 3.10.8). Os valores oper
 ## 🖼️ Evidências
 
 <p align="center">
-  <a href="docs/images/operacao-desktop.png"><img src="docs/images/operacao-desktop.png" width="44%" alt="Aba Operação: viagens datadas, linha do tempo e itinerário"></a>
-  &nbsp;
-  <a href="docs/images/acesso-mobile.png"><img src="docs/images/acesso-mobile.png" width="20%" alt="Aba Acesso a 375 px"></a>
-  &nbsp;
-  <a href="docs/images/operacao-mobile.png"><img src="docs/images/operacao-mobile.png" width="20%" alt="Aba Operação a 375 px"></a>
+  <a href="docs/images/operacao-desktop.png"><img src="docs/images/operacao-desktop.png" width="100%" alt="Aba Operação: viagens datadas, linha do tempo e itinerário"></a>
   <br>
-  <sub>Aba Operação (1280 px) e as abas Acesso e Operação a 375 px. Todas as capturas usam dados sintéticos.</sub>
+  <sub>Aba Operação a 1280 px: viagens datadas, linha do tempo e itinerário. Dados sintéticos.</sub>
+</p>
+
+<p align="center">
+  <a href="docs/images/acesso-mobile.png"><img src="docs/images/acesso-mobile.png" width="49%" alt="Aba Acesso a 375 px"></a>
+  <a href="docs/images/operacao-mobile.png"><img src="docs/images/operacao-mobile.png" width="49%" alt="Aba Operação a 375 px"></a>
+  <br>
+  <sub>Abas Acesso e Operação a 375 px. Dados sintéticos.</sub>
+</p>
+
+<p align="center">
+  <a href="docs/images/programacao-desktop.png"><img src="docs/images/programacao-desktop.png" width="49%" alt="Aba Programação GTFS da v0.2.0"></a>
+  <a href="docs/images/laboratorio-desktop.png"><img src="docs/images/laboratorio-desktop.png" width="49%" alt="Laboratório espacial da v0.2.0"></a>
+  <br>
+  <sub>Programação GTFS e laboratório espacial da v0.2.0 a 1280 px. Dados sintéticos.</sub>
 </p>
 
 - [Acesso e cenários no desktop](docs/images/acesso-desktop.png) e [no celular](docs/images/acesso-mobile.png).
@@ -360,17 +495,21 @@ Execução local de 01–02/12/2026 (Windows 11, Python 3.10.8). Os valores oper
 
 ## 🔭 Visão de Longo Prazo
 
-```text
-v0.6.0  plataforma completa e testada com dados sintéticos (atual)
-   ↓
-carga real: GTFS oficial (termos aceitos) + validador MobilityData + IBGE/GeoSampa/OSM com atribuição
-   ↓
-A1 real por distrito (Parelheiros/Marsilac) comparado ao IPTC, sem forçar igualdade
-   ↓
-PostGIS e índice espacial quando a rede real exigir (ADR-003); AVL autorizado com map matching
-   ↓
-série longitudinal → modelos que superem os baselines nas mesmas dobras; cenários com custo e demanda
+```mermaid
+flowchart TB
+    atual["v0.6.0 (atual)<br/>testada com dados sintéticos"] --> carga["Carga real<br/>GTFS · IBGE · GeoSampa · OSM"]
+    carga --> a1["A1 real por distrito<br/>comparado ao IPTC"]
+    a1 --> escala["PostGIS e AVL<br/>com map matching"]
+    escala --> serie["Série longitudinal<br/>modelos e cenários"]
 ```
+
+| Etapa | Detalhe |
+|---|---|
+| v0.6.0 | Plataforma completa e testada com dados sintéticos (atual) |
+| Carga real | GTFS oficial (termos aceitos) + validador MobilityData + IBGE/GeoSampa/OSM com atribuição |
+| A1 real | Por distrito (Parelheiros/Marsilac), comparado ao IPTC, sem forçar igualdade |
+| Escala | PostGIS e índice espacial quando a rede real exigir ([ADR-003](docs/adr/ADR-003-rede-caminhavel-sem-postgis.md)); AVL autorizado com map matching |
+| Série longitudinal | Modelos que superem os baselines nas mesmas dobras; cenários com custo e demanda |
 
 ---
 
@@ -521,7 +660,7 @@ No painel: na aba **Operação v0.2**, consulte 01/12/2026, em que a viagem notu
 ```text
 backend/
   sigtp/
-    migrations/         0001 baseline · 0002 domínio · 0003 ETL/território · 0004 rede/acesso · 0005 governança
+    migrations/         0001–0005 (baseline, domínio, ETL, rede/acesso, governança)
     api.py · api_v2.py · api_analytics.py · api_gov.py
     gtfs.py · itinerary.py · timeutil.py · materialize.py · execution.py      (v0.2.1)
     etl.py · territory.py · olhovivo.py                                       (v0.3)
@@ -535,8 +674,8 @@ datasets/
   demo/ · demo_v02/ · demo_v04/   demonstrações sintéticas determinísticas
   observed/                       indicadores SPTrans transcritos
   manifests/                      catálogo de fontes
-docs/                   especificação, métodos, auditoria, ADRs 001–004, dicionário, plano, entregas, imagens
-scripts/                geradores das demos, importação, materialização, ingestão, CLI operacional, matriz
+docs/                   spec, métodos, auditoria, ADRs, dicionário, plano, entregas, imagens
+scripts/                demos, importação, materialização, ingestão, CLI, matriz
 ```
 
 Não versionados: `runtime/` (banco, backups, snapshots raw e manifests), feeds de terceiros, segredos (`.env`, tokens), o documento acadêmico em Word e as notas de trabalho locais do autor.
