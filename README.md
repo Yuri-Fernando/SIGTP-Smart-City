@@ -117,62 +117,25 @@ O backend é um pacote Python único (`backend/sigtp/`) sobre SQLite. Cada fonte
 ### Sistema
 
 ```mermaid
-flowchart TB
-    subgraph fontes["Fontes"]
-        obs["Indicadores SPTrans 2023–2025<br/>REAL_PUBLICADO"]
-        demo["Demos sintéticas<br/>datasets/demo · demo_v02 · demo_v04"]
-        zip["GTFS ZIP local"]
-        geo["GeoJSON / CSV<br/>zonas · população · rede"]
-        ov["API Olho Vivo<br/>(token próprio)"]
-    end
-    subgraph ingestao["Ingestão"]
-        seed["seed.py<br/>bootstrap idempotente"]
-        etl["etl.py<br/>raw → validado → curado · Q1"]
-        quar["Quarentena<br/>etl_quarantine"]
-        cliov["olhovivo.py<br/>coleta C12"]
-    end
-    subgraph banco["Banco"]
-        mig["migrate.py<br/>0001–0005 + backup"]
-        db[("SQLite")]
-    end
-    subgraph calculo["Domínio e cálculo"]
-        dom["gtfs · itinerary · materialize<br/>C05 · C07 · C25 · C26 → C09"]
-        exe["execution.py<br/>C11 · C27"]
-        acc["walknet · access<br/>A1 · A2 · A3"]
-        met["indicators · opsmetrics<br/>O1–O4 · A5 · Q2 · Q3"]
-        gov["governance.py<br/>RBAC · P07–P11 · A4 · G1"]
-        sim["scenario · forecast<br/>SIMULACAO"]
-    end
-    subgraph saida["Exposição"]
-        api["FastAPI<br/>/api · /api/v2"]
-        ui["Painel web<br/>Leaflet local · 7 abas"]
-    end
-
-    obs --> seed
-    demo --> seed
-    seed -->|"demos pelos mesmos carregadores"| etl
-    zip --> etl
-    geo --> etl
-    etl -.->|"problema bloqueante"| quar
-    ov -.-> cliov
-    mig --> db
-    seed --> db
-    etl -->|"curado + manifest"| db
-    cliov -.-> db
-    db --> dom
-    db --> exe
-    db --> acc
-    db --> met
-    db --> gov
-    db --> sim
-    dom --> api
-    exe --> api
-    acc --> api
-    met --> api
-    gov --> api
-    sim --> api
-    api --> ui
+flowchart LR
+    F["Fontes<br/>SPTrans · GTFS · GeoJSON<br/>demos · Olho Vivo"]
+    I["Ingestão<br/>seed · etl · olhovivo"]
+    Q["Quarentena"]
+    D[("SQLite<br/>migrações 0001–0005")]
+    C["Cálculo<br/>GTFS · acesso · indicadores<br/>governança · cenários"]
+    A["FastAPI<br/>/api · /api/v2"]
+    U["Painel web<br/>Leaflet · 7 abas"]
+    F --> I --> D --> C --> A --> U
+    I -.->|"lote bloqueado"| Q
 ```
+
+| Camada | Módulos | Papel |
+|---|---|---|
+| Ingestão | `seed.py`, `etl.py`, `olhovivo.py` | bootstrap idempotente; raw → validado → curado (Q1); coleta C12 |
+| Banco | `migrate.py` | migrações 0001–0005 com backup |
+| Domínio | `gtfs`, `itinerary`, `materialize`, `execution` | C05 · C07 · C25 · C26 → C09; C11 · C27 |
+| Acesso e métricas | `walknet`, `access`, `indicators`, `opsmetrics` | A1–A3; O1–O4 · A5 · Q2 · Q3 |
+| Governança e simulação | `governance`, `scenario`, `forecast` | RBAC · P07–P11 · A4 · G1; SIMULACAO |
 
 | Camada | Arquivos | O que faz |
 |---|---|---|
@@ -200,49 +163,14 @@ flowchart TB
 ### Pipeline de dados e cálculo
 
 ```mermaid
-flowchart TB
-    subgraph ing["Ingestão (etl.py)"]
-        src["Fonte local<br/>ZIP · GeoJSON · CSV"]
-        raw["store_raw<br/>snapshot imutável SHA-256"]
-        val{"Validação completa"}
-        quar["QUARANTINED<br/>nada é curado"]
-        cur["Curadoria em transação<br/>+ manifest"]
-    end
-    subgraph gtfsd["Domínio GTFS"]
-        itn["C05 · C07 · C25 · C26"]
-        mat["materialize<br/>C09 viagens datadas"]
-        exe["Ingestão CLI ou API<br/>C11 · C27"]
-    end
-    subgraph terr["Território e rede"]
-        zon["C03 zonas · C28 estratos"]
-        net["C21 rede · C29 segmentos"]
-    end
-    subgraph indic["Indicadores"]
-        acc["A1 · A2 · A3<br/>Dijkstra multiorigem"]
-        per["C17 → C18 / C30"]
-        ops["A5 · O1–O4 · Q1 · Q3<br/>A4 · G1"]
-    end
-    subgraph decisao["Apoio à decisão"]
-        cen["Cenário de frota<br/>SIMULACAO"]
-        prev["Baselines de previsão<br/>só REAL_OBSERVADO"]
-    end
-
-    src --> raw
-    raw --> val
-    val -->|"bloqueante"| quar
-    val -->|"ok"| cur
-    cur --> itn
-    cur --> zon
-    cur --> net
-    itn --> mat
-    mat --> exe
-    mat --> acc
-    zon --> acc
-    net --> acc
-    acc --> per
-    exe --> ops
-    acc --> cen
-    exe -.->|"série real"| prev
+flowchart LR
+    S["Fonte local<br/>ZIP · GeoJSON · CSV"] --> R["Snapshot<br/>SHA-256"] --> V{"Validação"}
+    V -->|"bloqueante"| Q["Quarentena"]
+    V -->|"ok"| C["Curadoria<br/>+ manifest"]
+    C --> G["GTFS e viagens<br/>C05–C27"]
+    C --> T["Território e rede<br/>C03 · C21 · C28 · C29"]
+    G & T --> I["Indicadores<br/>A1–A5 · O1–O4 · Q1 · Q3"]
+    I --> D["Apoio à decisão<br/>cenários · previsão"]
 ```
 
 | Etapa | Códigos | Detalhe |
