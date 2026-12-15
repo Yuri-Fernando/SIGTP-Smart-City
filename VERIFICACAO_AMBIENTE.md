@@ -73,3 +73,5 @@ Mesmo ambiente (Windows 11, Python 3.10.8). Docker Desktop desligado (PostGIS n�
 | Resultados | A1C 73,65 % / 42,74 %; L1R 73,71 % / 41,12 % (Parelheiros / Marsilac); ver `docs/resultados/` |
 | Testes | **85 aprovados** (79 anteriores + 6 novos de dados reais/índice espacial) |
 | Linux / Docker / CI | não executados nesta revisão |
+
+| Município inteiro (L1R) | 26.889 setores, 22.591 pontos, 96 distritos: **95,8 %** (SPTrans publicou 95,2 % em nov/2024); menores: Marsilac 41,1 % e Parelheiros 73,7 % |

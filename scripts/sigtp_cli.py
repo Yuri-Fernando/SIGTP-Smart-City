@@ -97,8 +97,9 @@ def main(argv=None):
     sc.add_argument("--fleet", type=int, required=True); sc.add_argument("--equity-weight", type=float, default=1.0)
     ls = sub.add_parser("load-stops"); ls.add_argument("path"); ls.add_argument("--source-id", required=True)
     ca = sub.add_parser("access-cadastral")
-    for a_ in ("--territory", "--zone-version", "--network-id", "--stops-source"):
+    for a_ in ("--territory", "--zone-version", "--stops-source"):
         ca.add_argument(a_, required=True)
+    ca.add_argument("--network-id", default=None, help="sem rede: calcula apenas L1R (linha reta, 300 m e o limiar dado)")
     ca.add_argument("--threshold", type=float, default=500); ca.add_argument("--report")
     ov = sub.add_parser("olhovivo-collect"); ov.add_argument("--source-id", required=True)
     na = sub.add_parser("actor-create"); na.add_argument("name"); na.add_argument("--role", required=True, choices=governance.ROLES)
@@ -151,19 +152,24 @@ def main(argv=None):
         elif args.cmd == "access-cadastral":
             with connection() as con:
                 con.execute("BEGIN IMMEDIATE")
-                walk = cadastral.evaluate(con, territory=args.territory, zone_version=args.zone_version, stops_source_id=args.stops_source,
-                                          threshold_m=args.threshold, mode="walk_network", network_id=args.network_id)
+                walk = None
+                if args.network_id:
+                    walk = cadastral.evaluate(con, territory=args.territory, zone_version=args.zone_version, stops_source_id=args.stops_source,
+                                              threshold_m=args.threshold, mode="walk_network", network_id=args.network_id)
                 line300 = cadastral.evaluate(con, territory=args.territory, zone_version=args.zone_version,
                                              stops_source_id=args.stops_source, threshold_m=300, mode="straight_line")
                 line = cadastral.evaluate(con, territory=args.territory, zone_version=args.zone_version,
                                           stops_source_id=args.stops_source, threshold_m=args.threshold, mode="straight_line")
                 for r in (walk, line300, line):
-                    cadastral.persist(con, r)
-            if args.report:
+                    if r:
+                        cadastral.persist(con, r)
+            if args.report and walk:
                 Path(args.report).write_text(cadastral_report(walk, line300, line), encoding="utf-8")
-            out = {"walk": {g["group"]: g["value"] for g in walk["groups"]}, "straight_300m": {g["group"]: g["value"] for g in line300["groups"]},
-                   f"straight_{int(args.threshold)}m": {g["group"]: g["value"] for g in line["groups"]},
-                   "stops": walk["stops"], "stops_not_snapped": walk["stops_not_snapped"]}
+            only = sorted(line300["groups"], key=lambda g: (g["group"] != "TOTAL", -g["denominator"]))
+            out = {"straight_300m": {g["group"]: g["value"] for g in only[:12]}, "stops": line300["stops"], "groups": len(only)}
+            if walk:
+                out["walk"] = {g["group"]: g["value"] for g in walk["groups"]}
+                out[f"straight_{int(args.threshold)}m"] = {g["group"]: g["value"] for g in line["groups"]}
         elif args.cmd == "olhovivo-collect":
             client = OlhoVivoClient()
             if client.status() == "BLOCKED_BY_CONFIGURATION":

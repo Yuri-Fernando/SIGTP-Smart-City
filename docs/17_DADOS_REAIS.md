@@ -50,6 +50,22 @@ O CRS do IBGE (SIRGAS 2000) foi tratado como EPSG:4326: a diferença é inferior
 3. **Comparação com o L1 da SPTrans.** Em Parelheiros a reprodução fica 5,3 p.p. abaixo do publicado (73,7 % × 79 %); em Marsilac, 10,1 p.p. acima (41,1 % × 31 %). Não se espera igualdade: o IPTC usa a grade estatística de 200 m ponderada por população e a rede de nov/2024, e esta reprodução usa o centróide do setor censitário (IBGE 2022) e o cadastro atual de pontos. Em Marsilac, setores rurais enormes tornam o centróide pouco representativo. A comparação valida a ordem de grandeza e o método, não é calibração.
 4. Os valores **não são** A1 nem 11.2.1; um ponto cadastrado pode ter pouquíssimas partidas.
 
+## 3b. Município inteiro: reprodução do L1 em linha reta (sem OSM, sem login)
+
+Como o L1 é em linha reta, ele só precisa dos centróides dos setores e do cadastro de pontos. Foram usados **todos** os setores de São Paulo (26.889 com moradores; 412 sem; total 11.441.079, igual à soma dos distritos) e os **22.591 pontos** do GeoSampa.
+
+| Medida (300 m, linha reta) | Reprodução SIGTP (Censo 2022 + pontos atuais) | Publicado pela SPTrans |
+|---|---|---|
+| **Município inteiro** | **95,8 %** | 95,7 % (nov/2023) · 95,2 % (nov/2024) · 95,9 % (nov/2025) |
+| Parelheiros | 73,7 % | 78 % · 79 % |
+| Marsilac | 41,1 % | 31 % · 31 % |
+
+- Nos 96 distritos, **os dois menores valores são Marsilac (41,1 %) e Parelheiros (73,7 %)**, depois Vila Andrade (86,0 %), Jardim Paulista (86,7 %) e Jardim Helena (87,6 %). Só 2 distritos ficam abaixo de 80 % e 27 abaixo de 95 %.
+- O total municipal cai entre os valores publicados nos três anos (95,2 a 95,9 %), em linha com uma reprodução independente que usa outra base de população e outro cadastro. **Isto valida o método e a ordem de grandeza; não é a série da SPTrans, não é A1 nem 11.2.1.**
+- Sem rede de ruas, não há comparação a pé para a cidade inteira: isso exige o OSM do município e o banco espacial (F8).
+
+Reproduzir: `python scripts/prepare_municipio_sp.py --dir "<pasta>"`, depois `sigtp_cli.py load-zones/load-population/load-stops` (fonte `SRC_GEOSAMPA_PONTOS_SP`) e `sigtp_cli.py access-cadastral --territory SP --zone-version censo2022-setor-mun --stops-source SRC_GEOSAMPA_PONTOS_SP` (sem `--network-id`).
+
 ## 4. Limites conhecidos desta rodada
 
 - **Sem horários**: o GTFS da SPTrans não foi carregado (seção 5). O cadastro do GeoSampa foi gerado a partir do GTFS, mas só traz a localização dos pontos.

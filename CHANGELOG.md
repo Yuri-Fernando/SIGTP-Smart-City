@@ -10,6 +10,8 @@
 - ADR-005 (dados reais fora do repositório e do Drive, banco separado).
 - Testes: 6 novos (`test_v07_real_data.py`) + migrations atualizadas; **suíte completa: 85 aprovados**.
 
+- **Município inteiro (linha reta):** 26.889 setores e 22.591 pontos; L1 reproduzido = **95,8 %** contra 95,2 % (nov/2024) publicado; Marsilac e Parelheiros são os dois menores entre 96 distritos. Script `prepare_municipio_sp.py`; `access-cadastral` aceita rodar sem rede (só L1R).
+
 ### Bloqueios que dependem do autor
 - GTFS da SPTrans e token Olho Vivo: exigem login e aceite de termos no portal de desenvolvedores. Passo a passo em `docs/17_DADOS_REAIS.md`, seção 5.
 

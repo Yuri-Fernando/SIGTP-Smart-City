@@ -304,6 +304,7 @@ flowchart LR
 | Reprodução do L1 (linha reta, 300 m) | 73,71 % | 41,12 % |
 | L1 publicado pela SPTrans (nov/2024) | 79 % | 31 % |
 
+- **Município inteiro (linha reta, sem OSM):** com todos os 26.889 setores e os 22.591 pontos, o L1 reproduzido dá **95,8 %**, contra 95,7 % (2023) e 95,2 % (2024) publicados pela SPTrans; entre os 96 distritos, os dois menores são Marsilac e Parelheiros. Valida o método e a ordem de grandeza.
 - **Leitura:** medir em linha reta superestima o acesso em 17 a 21 pontos percentuais; os dois distritos seguem em extremos opostos, como na série publicada. A diferença para o L1 da SPTrans não é erro nem calibração: o IPTC usa grade de 200 m e rede de 2024, e aqui o centróide do setor e o cadastro atual. **Não é o A1** (que exige partidas) nem o 11.2.1.
 - **Evidência:** 6 testes novos; execução completa do zero reproduzida; relatório em [docs/resultados/acesso_real_parelheiros_marsilac.md](docs/resultados/acesso_real_parelheiros_marsilac.md).
 - **Decisão:** [ADR-005](docs/adr/ADR-005-dados-reais-fora-do-repositorio.md). **Bloqueado pelo autor:** GTFS e token Olho Vivo (login e termos da SPTrans).
