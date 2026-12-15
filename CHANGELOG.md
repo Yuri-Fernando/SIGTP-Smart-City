@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0 — Primeira rodada com dados reais: Parelheiros e Marsilac (15/12/2026)
+- **Dados reais conectados** (sem login, sem credenciais): IBGE Censo 2022 (96 distritos, 506 setores, população por sexo e idade), GeoSampa (22.591 pontos de ônibus), OpenStreetMap (34.397 vias de pedestres). Scripts: `download_real_inputs.py`, `prepare_ibge_sp.py`, `prepare_focal_sp.py`, `run_real_pipeline.py`. Manifest com SHA-256 por arquivo. Documento: `docs/17_DADOS_REAIS.md`.
+- **Resultados reais** (proxy sem horários): acesso a pé a ponto cadastrado de 73,65 % em Parelheiros e 42,74 % em Marsilac a 500 m; em linha reta, 90,72 % e 63,58 %. Reprodução do L1 (300 m, linha reta): 73,71 % e 41,12 %, contra 79 % e 31 % publicados. O caminho a pé reduz o acesso em ~17 a 21 p.p.
+- Migration `0006`: `reference_stops`, `cadastral_access_measurements`; recria `etl_runs`/`etl_quarantine` para aceitar o tipo `stops_geojson` (o SQLite não altera CHECK; dados copiados).
+- `cadastral.py`: A1C (rede) e L1R (linha reta), por grupo (distrito), com não alocáveis, cobertura mínima de 80 %, persistência em C17/C18/C30; nunca gravado como A1. Endpoint `GET /api/v2/cadastral-access`. CLI: `load-stops`, `access-cadastral`.
+- **Índice espacial** no `WalkGraph.snap` (grade de ≈ 111 m): resultado idêntico à busca por força bruta (teste com 240 consultas), viável para ~270 mil nós. Era o item de escala do ADR-003.
+- Correção: `cadastral.persist` não era idempotente (rótulo do grupo divergia entre consulta e gravação); achado pelo teste.
+- ADR-005 (dados reais fora do repositório e do Drive, banco separado).
+- Testes: 6 novos (`test_v07_real_data.py`) + migrations atualizadas; **suíte completa: 85 aprovados**.
+
+### Bloqueios que dependem do autor
+- GTFS da SPTrans e token Olho Vivo: exigem login e aceite de termos no portal de desenvolvedores. Passo a passo em `docs/17_DADOS_REAIS.md`, seção 5.
+
 ## 0.6.0 — Cenário de frequências e harness de previsão (02/12/2026)
 - `scenario.py`: alocação de intervalos por linha sob restrição de frota, resolvida exatamente (mochila de múltipla escolha por programação dinâmica); fronteira de Pareto frota × pontuação; peso opcional de equidade; saída `SIMULACAO`, sem gravar nada na rede.
 - `forecast.py`: avaliação somente de baselines (ingênuo e sazonal ingênuo) com *rolling origin* sem vazamento, MAE/RMSE; recusa série sintética sem rótulo explícito e responde `INSUFFICIENT_DATA` sem série longitudinal. Nenhum modelo treinado.

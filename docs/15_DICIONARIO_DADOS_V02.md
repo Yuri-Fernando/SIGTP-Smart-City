@@ -116,3 +116,12 @@ DDL de referência: `backend/sigtp/migrations/0002_v02_dominio.sql`. Convençõe
 | `occurrences` | C15 | protocolo UNIQUE; escopo obrigatório; descrição ≤ 500; status OPEN→TRIAGED→IN_ACTION→CLOSED (ou REJECTED) |
 | `improvement_actions` | C16 | origem (ocorrência ou indicador) obrigatória; decisão ≠ PENDING exige decisor e justificativa; VERIFIED exige verificador ≠ executor |
 | `evidences` | C24 | exatamente um proprietário (`owner_kind`, `owner_id`); `sha256` opcional com 64 caracteres |
+
+
+## Tabelas v0.7 (migration 0006)
+
+| Tabela | Regras principais |
+|---|---|
+| `reference_stops` | PK (fonte, ponto); coordenadas válidas; cadastro **sem horários** |
+| `cadastral_access_measurements` | `mode` ∈ walk_network/straight_line; `network_id` obrigatório só no modo walk_network (CHECK); grupo, numerador, denominador, não alocável, cobertura; sempre `PROXY_DERIVADO`; vínculo ao resultado C18 |
+| `etl_runs` / `etl_quarantine` | recriadas: `source_kind` passa a aceitar `stops_geojson` |

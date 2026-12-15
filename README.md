@@ -5,9 +5,9 @@
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-c8742a)
 ![Curso](https://img.shields.io/badge/UFSCar-Cidades%20Inteligentes-2a78d6)
 ![ODS](https://img.shields.io/badge/ODS-11.2-2a78d6)
-[![Testes locais](https://img.shields.io/badge/testes%20locais-79%20aprovados-0a8a0a)](VERIFICACAO_AMBIENTE.md)
+[![Testes locais](https://img.shields.io/badge/testes%20locais-85%20aprovados-0a8a0a)](VERIFICACAO_AMBIENTE.md)
 [![Navegador](https://img.shields.io/badge/Chromium-1280px%20%2B%20375px-2a78d6)](VERIFICACAO_AMBIENTE.md)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v0.6.0-4a5563)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v0.7.0-4a5563)
 [![license](https://img.shields.io/badge/license-MIT-4a5563)](LICENSE)
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 ## 🟡 Status
 
-**🟡 Em desenvolvimento — v0.6.0: todas as entregas do plano implementadas e testadas com dados sintéticos; integração com dados reais bloqueada por autorização externa.**
+**🟡 Em desenvolvimento — v0.7.0: plano implementado com dados sintéticos e primeira rodada com dados reais (Parelheiros e Marsilac); o A1 real aguarda o GTFS da SPTrans, que exige login do autor.**
 
 O protótipo cobre o ciclo completo do modelo acadêmico, com uma etapa por versão:
 
@@ -29,10 +29,11 @@ O protótipo cobre o ciclo completo do modelo acadêmico, com uma etapa por vers
 | v0.4.0 | Rede caminhável e acesso: A1, A2, A3, sensibilidade e métricas O2–O4 |
 | v0.5.0 | Governança: perfis, chaves com hash, ocorrências, ações, vistorias e evidências |
 | v0.6.0 | Simulação de frota e avaliação de baselines de previsão |
+| **v0.7.0** | **Dados reais conectados:** Censo 2022, GeoSampa e OpenStreetMap; acesso a pé a ponto cadastrado em Parelheiros e Marsilac |
 
-A suíte local tem **79 testes aprovados**, incluindo 4 testes de interface em Chromium.
+A suíte local tem **85 testes aprovados**, incluindo 4 testes de interface em Chromium.
 
-**Não há dado operacional real.** O GTFS oficial da SPTrans exige aceite de termos pelo autor. A API Olho Vivo exige token individual: o cliente está pronto e responde `BLOCKED_BY_CONFIGURATION` sem ele. Bases IBGE, GeoSampa e OSM não foram baixadas.
+**Há dados reais territoriais, mas não operacionais.** O Censo 2022 (IBGE), os pontos de ônibus (GeoSampa) e as vias (OpenStreetMap) foram baixados e carregados em um banco separado. O GTFS da SPTrans (horários) e a API Olho Vivo exigem login de desenvolvedor e aceite de termos pelo autor, e **não foram obtidos**: por isso o A1 real ainda não existe, e o que foi medido é o acesso a ponto *cadastrado* (A1C), um proxy rotulado.
 
 | Frente | Situação | Evidência |
 |---|---|---|
@@ -42,6 +43,7 @@ A suíte local tem **79 testes aprovados**, incluindo 4 testes de interface em C
 | Rede caminhável, A1–A3, métricas (v0.4.0) | Implementado (sintético) | 5 testes com oráculo manual + 2 de UI |
 | Governança P07–P11 e RBAC (v0.5.0) | Implementado | 5 testes |
 | Cenário de frota e harness de previsão (v0.6.0) | Implementado como simulação / só baselines | 2 testes |
+| **Dados reais territoriais (v0.7.0)** | **Carregados** (IBGE, GeoSampa, OSM) em Parelheiros e Marsilac | 6 execuções ETL `CURATED`; reproduzido do zero com números idênticos; [docs/17_DADOS_REAIS.md](docs/17_DADOS_REAIS.md) |
 | PostGIS | Adiado (ADR-003) | Docker indisponível; sem rede real |
 | Linux, Docker, CI | Não verificado nesta revisão | — |
 
@@ -282,6 +284,30 @@ flowchart LR
 - **Evidência:** 5 testes, incluindo o fluxo completo via API e os CHECKs do banco.
 - **Decisão:** [ADR-004](docs/adr/ADR-004-governanca-rbac.md). Pendentes: TLS, retenção automatizada, map matching AVL.
 
+### v0.7.0 — Primeira rodada com dados reais (15/12/2026)
+- **Objetivo:** sair da demonstração e medir o acesso em Parelheiros e Marsilac com fontes públicas reais, sem login e sem inventar o que falta.
+- **Fontes conectadas** (todas com SHA-256 e licença registrados, fora do git e do Drive):
+
+| Fonte | O que entrou |
+|---|---|
+| IBGE, Censo 2022 | 96 distritos de SP e 506 setores censitários dos dois distritos, com moradores por sexo e idade (11,44 milhões no município; 164.089 no recorte) |
+| GeoSampa (WFS) | 22.591 pontos de ônibus oficiais; 1.261 na caixa do estudo |
+| OpenStreetMap (Overpass) | 34.397 vias de pedestres: 267.066 nós, 283.377 segmentos, 296 componentes |
+
+- **Como foi feito:** scripts que baixam, conferem somas (a população dos 506 setores bate exatamente com a dos distritos) e carregam pelos mesmos carregadores ETL da demonstração; resíduos do IBGE viram categorias derivadas e explícitas; um índice espacial em grade tornou viável o encaixe de pontos na rede de ~270 mil nós, com resultado idêntico à busca por força bruta.
+- **Resultado** (limiar de 500 m, sem horários):
+
+| | Parelheiros | Marsilac |
+|---|---|---|
+| A pé pela rede (A1C) | **73,65 %** | **42,74 %** |
+| Em linha reta | 90,72 % | 63,58 % |
+| Reprodução do L1 (linha reta, 300 m) | 73,71 % | 41,12 % |
+| L1 publicado pela SPTrans (nov/2024) | 79 % | 31 % |
+
+- **Leitura:** medir em linha reta superestima o acesso em 17 a 21 pontos percentuais; os dois distritos seguem em extremos opostos, como na série publicada. A diferença para o L1 da SPTrans não é erro nem calibração: o IPTC usa grade de 200 m e rede de 2024, e aqui o centróide do setor e o cadastro atual. **Não é o A1** (que exige partidas) nem o 11.2.1.
+- **Evidência:** 6 testes novos; execução completa do zero reproduzida; relatório em [docs/resultados/acesso_real_parelheiros_marsilac.md](docs/resultados/acesso_real_parelheiros_marsilac.md).
+- **Decisão:** [ADR-005](docs/adr/ADR-005-dados-reais-fora-do-repositorio.md). **Bloqueado pelo autor:** GTFS e token Olho Vivo (login e termos da SPTrans).
+
 ### v0.6.0 — Otimização e previsão com salvaguardas (02/12/2026)
 - **Objetivo:** apoiar discussão de cenários sem prometer resultados.
 - **Entregue:** alocação exata de intervalos por linha sob limite de frota (mochila de múltipla escolha), peso de equidade, fronteira de Pareto, saída `SIMULACAO`; harness de previsão que só avalia baselines (ingênuo e sazonal ingênuo, *rolling origin*, MAE/RMSE) e recusa série sintética sem rótulo explícito.
@@ -324,10 +350,10 @@ flowchart LR
     v3 --> v4["v0.4<br/>rede · A1–A3 · métricas"]
     v4 --> v5["v0.5<br/>governança"]
     v5 --> v6["v0.6<br/>simulação · previsão"]
-    v6 --> fim["79 testes<br/>banco real 0001→0005"]
+    v6 --> fim["85 testes<br/>dados reais v0.7"]
 ```
 
-Ao fim da v0.6: 79 testes, migração do banco real 0001→0005, capturas em Chromium e documentação.
+Ao fim da v0.7: 85 testes, migração do banco real 0001→0006, dados reais de dois distritos reproduzidos do zero, capturas em Chromium e documentação.
 
 **Achados reais (não plantados):**
 
@@ -361,7 +387,7 @@ Execução local de 01–02/12/2026 (Windows 11, Python 3.10.8). Os valores oper
 
 | Métrica | Resultado | Origem |
 |---|---|---|
-| Suíte automatizada | 79 testes aprovados | `python -m pytest -q` |
+| Suíte automatizada | 85 testes aprovados | `python -m pytest -q` |
 | C07 — circular | 0 / 600 / 1.100 / 1.700 / 2.200 m, ponto inicial nas ocorrências 1 e 5 | `test_c07_loop_*` |
 | C09 — viagem noturna | Serviço 01/12, 24:40–25:10 → 02/12 00:40–01:10 (UTC−3) | `test_c09_2510_*` |
 | O1 / Q2 em 01/12 | 25,0 % (2/8) / 50,0 % (4/8) | `/api/v2/feeds/…/operations` |
@@ -425,7 +451,7 @@ Execução local de 01–02/12/2026 (Windows 11, Python 3.10.8). Os valores oper
 
 ```mermaid
 flowchart TB
-    atual["v0.6.0 (atual)<br/>testada com dados sintéticos"] --> carga["Carga real<br/>GTFS · IBGE · GeoSampa · OSM"]
+    atual["v0.7.0 (atual)<br/>IBGE · GeoSampa · OSM em 2 distritos"] --> carga["Carga real restante<br/>GTFS SPTrans · Olho Vivo"]
     carga --> a1["A1 real por distrito<br/>comparado ao IPTC"]
     a1 --> escala["PostGIS e AVL<br/>com map matching"]
     escala --> serie["Série longitudinal<br/>modelos e cenários"]
@@ -433,8 +459,8 @@ flowchart TB
 
 | Etapa | Detalhe |
 |---|---|
-| v0.6.0 | Plataforma completa e testada com dados sintéticos (atual) |
-| Carga real | GTFS oficial (termos aceitos) + validador MobilityData + IBGE/GeoSampa/OSM com atribuição |
+| v0.7.0 | Plataforma testada; dados territoriais reais em Parelheiros e Marsilac (atual) |
+| Carga real | IBGE, GeoSampa e OSM já carregados em dois distritos; falta o GTFS oficial (login do autor) e o validador MobilityData |
 | A1 real | Por distrito (Parelheiros/Marsilac), comparado ao IPTC, sem forçar igualdade |
 | Escala | PostGIS e índice espacial quando a rede real exigir ([ADR-003](docs/adr/ADR-003-rede-caminhavel-sem-postgis.md)); AVL autorizado com map matching |
 | Série longitudinal | Modelos que superem os baselines nas mesmas dobras; cenários com custo e demanda |
@@ -450,7 +476,7 @@ flowchart TB
 - **F4 — Rede caminhável e indicadores** 🟡 Parcial — v0.4.0 com demo sintética; PostGIS adiado.
 - **F5 — Governança P07–P11** ✅ Concluída no escopo do protótipo — v0.5.0; sem TLS/retenção e sem map matching.
 - **F6 — Simulação e previsão** 🟡 Parcial — v0.6.0; só baselines, sem modelo treinado.
-- **F7 — Carga e validação com dados reais** ⏳ Planejada — depende de autorização.
+- **F7 — Carga e validação com dados reais** 🟡 Parcial — v0.7.0: Censo 2022, GeoSampa e OSM carregados em dois distritos; GTFS e Olho Vivo bloqueados por login do autor.
 
 ### Roadmap futuro (a implementar)
 
@@ -458,7 +484,7 @@ Fases planejadas depois da v0.6.0, em ordem de dependência. Nada abaixo está i
 
 | Fase | Escopo | Depende de | Critério de pronto |
 |---|---|---|---|
-| **F7 — Dados reais** (v0.7) | GTFS oficial da SPTrans (termos aceitos) carregado pelo ETL; validador MobilityData; população do IBGE (Censo 2022) e limites do GeoSampa; malha de pedestres do OSM com atribuição ODbL | Autorização e aceite de termos pelo autor | Execuções `CURATED`; relatório do validador anexado; % de C07 com distância medida; A1 real por distrito, com Parelheiros e Marsilac comparados ao IPTC sem forçar igualdade |
+| **F7 — Dados reais** (v0.7, parcial) | **Feito:** IBGE, GeoSampa e OSM em Parelheiros/Marsilac. **Falta:** GTFS oficial da SPTrans (termos aceitos) carregado pelo ETL; validador MobilityData; população do IBGE (Censo 2022) e limites do GeoSampa; malha de pedestres do OSM com atribuição ODbL | Autorização e aceite de termos pelo autor | Execuções `CURATED`; relatório do validador anexado; % de C07 com distância medida; A1 real por distrito, com Parelheiros e Marsilac comparados ao IPTC sem forçar igualdade |
 | **F8 — GIS em escala** (v0.8) | PostGIS opt-in via Docker Compose, índice espacial para *snapping*, projeção métrica SIRGAS 2000 / UTM 23S, comparação com o cálculo esférico | F7 (rede real) e Docker disponível | Suíte passando nos dois backends; A1 municipal em menos de 30 s (critério do ADR-003) |
 | **F9 — Operação observada** (v0.9) | Coleta autorizada da API Olho Vivo; *map matching* GPS → viagem datada (C12 → C09/C11) com incerteza; tolerância de pontualidade aprovada pelo gestor; O2, O3 e O4 com dados reais | Token Olho Vivo e acordo de uso | Eventos conciliados × não conciliados reportados; Q2 publicado junto de O1/O2 |
 | **F10 — Indicadores restantes** (v0.10) | A6 custo × renda (C33, pesquisa autorizada), A7 segurança viária no entorno (C34, fonte oficial georreferenciada), A8 destinos essenciais (C22 + roteamento caminhada–ônibus–caminhada), órgão gestor (C01) e demanda agregada (C13) | F7 e fontes autorizadas | Cada indicador com ficha C23, fixture calculada à mão e `NOT_CALCULABLE` quando a fonte faltar |
@@ -481,6 +507,7 @@ Decisões pendentes do autor, que destravam o roadmap: escolha da licença do c�
 | `0.4.0` | 02/12/2026 | Rede caminhável C21/C29, A1/A2/A3, A5/O2/O3/O4/Q3, exportações, aba Acesso, ADR-003 |
 | `0.5.0` | 02/12/2026 | RBAC com chaves PBKDF2, C14/C15/C16/C24/C32, fluxo P07–P11, A4, G1, ADR-004 |
 | `0.6.0` | 02/12/2026 | Cenário de frota exato com Pareto, harness de baselines de previsão; 79 testes |
+| `0.7.0` | 15/12/2026 | Dados reais (IBGE, GeoSampa, OSM) em Parelheiros e Marsilac; A1C/L1R; índice espacial; migration 0006; 85 testes |
 
 Detalhes em [CHANGELOG.md](CHANGELOG.md).
 
@@ -489,7 +516,8 @@ Detalhes em [CHANGELOG.md](CHANGELOG.md).
 ## 🔮 Próximos Passos
 
 **Concluídos nesta versão ✅**
-- Todas as entregas do plano (v0.2.1 a v0.6.0) implementadas, com 79 testes e migração do banco real.
+- Todas as entregas do plano (v0.2.1 a v0.6.0) implementadas, com dados sintéticos.
+- Dados reais territoriais conectados e reproduzíveis (v0.7.0), com 85 testes.
 
 **Dependem de terceiros**
 - Aceite dos termos e download do GTFS oficial pelo canal de desenvolvedores da SPTrans.
@@ -539,7 +567,7 @@ python -m pip install -r backend/requirements-dev.txt
 python -m uvicorn sigtp.api:app --app-dir backend --host 127.0.0.1 --port 8000
 # → http://127.0.0.1:8000 (painel) · http://127.0.0.1:8000/docs (OpenAPI)
 
-python -m pytest -q                                    # 79 testes
+python -m pytest -q                                    # 85 testes
 
 # demos determinísticas
 python scripts/build_demo_v02.py                       # GTFS e execuções sintéticas
@@ -554,6 +582,13 @@ python scripts/sigtp_cli.py scenario --territory DEMO --zone-version demo-v0.4 -
 python scripts/sigtp_cli.py actor-create "Gestora de teste" --role gestor     # mostra a chave uma única vez
 python scripts/sigtp_cli.py olhovivo-collect --source-id SRC_AVL              # sem token: BLOCKED_BY_CONFIGURATION
 python scripts/sigtp_cli.py backup
+
+# dados REAIS de Parelheiros e Marsilac (v0.7.0; sem login; banco separado, fora do repositório e do Drive)
+python -m pip install -r backend/requirements-geo.txt
+python scripts/download_real_inputs.py --dir "D:/pasta/sigtp-real"        # IBGE, GeoSampa e OSM (SHA-256 no final)
+python scripts/prepare_ibge_sp.py      --out "D:/pasta/sigtp-real"        # distritos e população do Censo 2022
+python scripts/prepare_focal_sp.py     --dir "D:/pasta/sigtp-real"        # setores, rede de pedestres e pontos do recorte
+python scripts/run_real_pipeline.py    --dir "D:/pasta/sigtp-real" --db "D:/pasta/sigtp_real.sqlite3" --fresh
 
 # dados próprios (com direitos verificados)
 python scripts/sigtp_cli.py register-source SRC_MALHA --producer "..." --title "..." --nature PROXY_DERIVADO
@@ -596,7 +631,7 @@ backend/
     governance.py                                                             (v0.5)
     scenario.py · forecast.py                                                 (v0.6)
     indicators.py · catalog.py · migrate.py · db.py · seed.py · schedule.py · geo.py
-  tests/                79 testes
+  tests/                85 testes
 frontend/               painel (app.js, schedule.js, operations.js, analytics.js) e Leaflet local
 datasets/
   demo/ · demo_v02/ · demo_v04/   demonstrações sintéticas determinísticas
@@ -614,9 +649,11 @@ Não versionados: `runtime/` (banco, backups, snapshots raw e manifests), feeds 
 
 | Documento | Conteúdo |
 |---|---|
+| [docs/17_DADOS_REAIS.md](docs/17_DADOS_REAIS.md) | Dados reais (v0.7.0): fontes, datas, SHA-256, licenças, resultados, limites e o que depende do autor |
+| [docs/resultados/acesso_real_parelheiros_marsilac.md](docs/resultados/acesso_real_parelheiros_marsilac.md) | Relatório gerado: A1C e L1R por distrito |
 | [docs/16_ENTREGAS_V03_V06.md](docs/16_ENTREGAS_V03_V06.md) | Item a item das entregas v0.3–v0.6, verificação e pendências |
 | [docs/AUDITORIA_V02.md](docs/AUDITORIA_V02.md) | Baseline, lacunas, decisões e rastreabilidade (com adendo v0.6) |
-| [ADR-001](docs/adr/ADR-001-persistencia-e-migrations.md) · [ADR-002](docs/adr/ADR-002-mapeamento-gtfs-dominio.md) · [ADR-003](docs/adr/ADR-003-rede-caminhavel-sem-postgis.md) · [ADR-004](docs/adr/ADR-004-governanca-rbac.md) | Migrations; GTFS → domínio; rede caminhável sem PostGIS; governança e RBAC |
+| [ADR-001](docs/adr/ADR-001-persistencia-e-migrations.md) · [ADR-002](docs/adr/ADR-002-mapeamento-gtfs-dominio.md) · [ADR-003](docs/adr/ADR-003-rede-caminhavel-sem-postgis.md) · [ADR-004](docs/adr/ADR-004-governanca-rbac.md) · [ADR-005](docs/adr/ADR-005-dados-reais-fora-do-repositorio.md) | Migrations; GTFS → domínio; rede caminhável sem PostGIS; governança e RBAC |
 | [docs/15_DICIONARIO_DADOS_V02.md](docs/15_DICIONARIO_DADOS_V02.md) | Campos e regras das tabelas v0.2–v0.5 |
 | [docs/MATRIZ_RASTREABILIDADE_V02.csv](docs/MATRIZ_RASTREABILIDADE_V02.csv) | C01–C34, Q01–Q15, indicadores e R01–R16 com status (gerada do catálogo) |
 | [docs/14_PLANO_V03_V06.md](docs/14_PLANO_V03_V06.md) | Plano com dependências, critérios e estado atualizado |
@@ -630,7 +667,8 @@ Não versionados: `runtime/` (banco, backups, snapshots raw e manifests), feeds 
 
 ## ⚠️ Limitações
 
-- **Sem dados reais operacionais ou territoriais.** As demonstrações são sintéticas. O sistema recusa execução sintética em feed real, e a previsão recusa série sintética sem rótulo.
+- **Sem dados reais operacionais.** Há dados territoriais reais só em Parelheiros e Marsilac (v0.7.0); horários (GTFS) e execução (Olho Vivo) não foram obtidos. As demonstrações continuam sintéticas, o sistema recusa execução sintética em feed real e a previsão recusa série sintética sem rótulo.
+- **Rodada real parcial:** o acesso é a *ponto cadastrado* (A1C), sem oferta; a rede do OSM não tem barreiras e tem 296 componentes; população no centróide do setor; cadastro atual × Censo 2022 × série 2023–2024 são datas diferentes. Detalhes em [docs/17_DADOS_REAIS.md](docs/17_DADOS_REAIS.md).
 - **A1 é um proxy local restrito a ônibus.** A população fica no centróide da zona, sem desagregação intrazona, e a acessibilidade física das calçadas não é inferida. Não é o 11.2.1, e não foi calculado com dados reais.
 - **Parâmetros do protótipo ainda não calibrados com dados reais:**
   - tolerâncias de *snapping* de 60 m (C07) e de 100 m (acesso);
@@ -650,7 +688,7 @@ Não versionados: `runtime/` (banco, backups, snapshots raw e manifests), feeds 
 
 ## Status
 
-**🟡 Em desenvolvimento — v0.6.0.** Todas as entregas do plano estão implementadas e cobertas por 79 testes aprovados, com dados sintéticos. A integração com dados reais aguarda o aceite dos termos do GTFS oficial, o token da API Olho Vivo e as bases territoriais licenciadas.
+**🟡 Em desenvolvimento — v0.7.0.** Todas as entregas do plano estão implementadas e cobertas por 85 testes aprovados. Os dados territoriais reais (IBGE, GeoSampa, OSM) estão conectados em Parelheiros e Marsilac; o A1 real aguarda o GTFS da SPTrans e a API Olho Vivo, que exigem login e aceite de termos pelo autor.
 
 ---
 

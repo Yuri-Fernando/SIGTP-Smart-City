@@ -67,3 +67,8 @@ A versão 0.1 roda localmente sem serviços de nuvem. Para produção, prever cu
 | Grafo caminhável validado | Não | Sim, após integração e QA |
 | GPS AVL | Não | Pode verificar operação com qualidade suficiente |
 | Tarifas e acessibilidade | Não | Necessárias para avaliação multidimensional |
+
+
+## Atualização de 15/12/2026 — fontes reais conectadas
+
+IBGE (Censo 2022: agregados por distrito e setor, malhas), GeoSampa (`ponto_onibus`) e OpenStreetMap (vias, Overpass) estão carregados em um banco de dados reais separado. Endereços, datas de acesso, tamanhos, SHA-256 e licenças em `docs/17_DADOS_REAIS.md`. O GTFS da SPTrans e a API Olho Vivo continuam **não obtidos** (login do desenvolvedor).
