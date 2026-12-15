@@ -6,7 +6,7 @@ Status vocabulary for implementation: IMPLEMENTADO, IMPLEMENTADO_DEMO, PARCIAL, 
 
 QUESTIONS = [
 ("Q01","Linhas/sentidos por bairro e faixa?","P02,P03","C03-C09,C25,C26,C31","Oferta vigente por interseção territorial e partidas elegíveis.","PARCIAL: oferta por data/faixa (C09/C26) e zonas C03; interseção polígono–parada por zona ainda não exposta"),
-("Q02","Moradores com acesso a pé?","P01,P02,P03,P06","C03,C06,C07,C09,C17,C21,C23,C25,C26,C28,C29","A1; 500 m caminháveis, população sem duplicidade.","IMPLEMENTADO_DEMO: A1 por rede caminhável (C17/C21/C29/C28) com território e rede sintéticos; dados reais na carga v0.3"),
+("Q02","Moradores com acesso a pé?","P01,P02,P03,P06","C03,C06,C07,C09,C17,C21,C23,C25,C26,C28,C29","A1; 500 m caminháveis, população sem duplicidade.","PARCIAL: A1C/L1R reais em Parelheiros e Marsilac (rede OSM + Censo 2022 + cadastro de pontos); A1 aguarda o GTFS"),
 ("Q03","Zonas com menor oferta/frequência?","P03,P06","C03,C06,C09,C17,C25,C26,C27,C28","A2/A5; planejado separado de observado.","IMPLEMENTADO_DEMO: A2 por janela e A5 programado/observado; demo sintética"),
 ("Q04","Viagens concluídas, canceladas ou indeterminadas?","P03,P04,P05","C09,C11,C19,C25,C31","O1/Q2; uma instância por data; ausência ≠ cancelamento.","IMPLEMENTADO_DEMO: O1/Q2 por data de serviço; dados de execução apenas sintéticos"),
 ("Q05","Linhas com maior atraso de partida?","P04,P05,P06","C04,C09,C11,C25","O2 e P50/P90 do atraso em minutos, tolerância definida.","IMPLEMENTADO_DEMO: O2 e P50/P90 do atraso; tolerância é parâmetro de demonstração não aprovado"),
@@ -76,7 +76,7 @@ INDICATORS = [
 CLASSES = [
 ("C01","ÓrgãoGestor","NAO_IMPLEMENTADO","—","Sem adesão institucional; registrar quando houver órgão parceiro (v0.5)"),
 ("C02","Operadora","PARCIAL","agencies","agency.txt do GTFS; vigência e vínculo C01 ausentes"),
-("C03","ZonaAnálise","IMPLEMENTADO","zone_versions","Geometria GeoJSON, CRS, nível, versão, centróide e área; carga ETL com quarentena"),
+("C03","ZonaAnálise","IMPLEMENTADO","zone_versions","Zonas reais: 96 distritos e 506 setores (IBGE 2022), GeoJSON EPSG:4326 com versão e fonte"),
 ("C04","Linha","PARCIAL","routes","Linha por snapshot GTFS; vigência própria e status operacional ausentes"),
 ("C05","Itinerário","IMPLEMENTADO","itinerary_versions","Variante = sentido + shape + sequência + regras de embarque; versão = snapshot"),
 ("C06","PontoParada","PARCIAL","stops","location_type/parent_station; status e vigência próprios ausentes"),
@@ -101,7 +101,7 @@ CLASSES = [
 ("C25","ModeloViagem","IMPLEMENTADO","trip_models","Trip GTFS recorrente, segundos de serviço"),
 ("C26","HorárioProgramadoParada","IMPLEMENTADO","scheduled_stop_times","Por ocorrência C07; exato/aproximado/não fornecido"),
 ("C27","PassagemObservadaParada","IMPLEMENTADO","observed_stop_passages","FK para C07 do itinerário correto (gatilho)"),
-("C28","PopulaçãoEstrato","IMPLEMENTADO","population_strata","Dimensão/categoria, não alocável, método de alocação; estratos não somados"),
+("C28","PopulaçãoEstrato","IMPLEMENTADO","population_strata","Estratos reais de total, sexo e idade do Censo 2022; resíduos derivados e explícitos"),
 ("C29","SegmentoCaminhável","IMPLEMENTADO","walk_segments","Comprimento em metros, sentido, barreira excluída do roteamento"),
 ("C30","IndicadorFonte","IMPLEMENTADO","indicator_result_sources","N:N resultado–fonte com papel"),
 ("C31","ExceçãoCalendário","IMPLEMENTADO","calendar_dates","Adição/remoção aplicadas antes de gerar C09"),

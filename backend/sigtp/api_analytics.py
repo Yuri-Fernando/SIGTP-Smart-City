@@ -53,6 +53,20 @@ def olhovivo_status():
             "note": "Coleta só por CLI local com token próprio e termos aceitos; nenhum token é exposto pela API."}
 
 
+@router.get("/cadastral-access", summary="A1C/L1R: acesso a ponto cadastrado (sem horários), por grupo")
+def cadastral_access(territory: str | None = None):
+    sql = "SELECT * FROM cadastral_access_measurements"
+    args = ()
+    if territory:
+        sql, args = sql + " WHERE territory=?", (territory,)
+    with connection() as con:
+        rows = [dict(r) for r in con.execute(sql + " ORDER BY mode, threshold_m, group_label", args)]
+    for row in rows:
+        row["parameters"] = json.loads(row["parameters"])
+    return {"items": rows, "warning": "Proxy cadastral sem oferta: não é A1 nem o indicador oficial 11.2.1.",
+            "evidence_nature": "PROXY_DERIVADO"}
+
+
 @router.get("/territory/{territory}/zones.geojson", summary="Zonas (C03) com população total (C28)")
 def territory_zones(territory: str, version: str | None = None):
     with connection() as con:
