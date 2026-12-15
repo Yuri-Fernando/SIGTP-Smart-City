@@ -10,6 +10,9 @@ optional Olho Vivo collection, which needs your own token (SPTRANS_OLHOVIVO_TOKE
   access --territory T --zone-version V --network-id N --feed F --date D [--threshold 500] [--hour-from H --hour-to H]
          [--persist] [--report report.md]                                  A1/A2 + sensibilidade + A3 (relatório reprodutível)
   scenario --territory T --zone-version V --network-id N --feed F --date D --fleet K   SIMULAÇÃO de frota
+  load-stops GEOJSON --source-id S                                         pontos de referência (cadastro), sem horários
+  access-cadastral --territory T --zone-version V --network-id N --stops-source S [--threshold 500] [--report r.md]
+                                                                           A1C (rede) e L1R (linha reta 300 m), por distrito
   olhovivo-collect --source-id S                                           1 snapshot de posições (C12), se configurado
   actor-create NAME --role R [--org O]                                     C32 + chave (exibida uma única vez)
   actor-revoke KEY_ID
@@ -23,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from sigtp import access, governance  # noqa: E402
+from sigtp import access, cadastral, governance  # noqa: E402
 from sigtp.db import connection, db_path, init_db  # noqa: E402
 from sigtp.etl import run_gtfs_etl  # noqa: E402
 from sigtp.migrate import backup  # noqa: E402
@@ -46,6 +49,21 @@ def report_markdown(params, result, sens, equity) -> str:
     lines += [f"| {s['threshold_m']} | {s['value']} |" for s in sens]
     lines += ["", f"## Equidade (A3): {equity['value']} p.p. ({equity['group']['label']} − {equity['reference']['label']})", "",
               "## Fontes", ""] + [f"- {s}" for s in result["sources"]] + ["", "## Limitações", ""] + [f"- {x}" for x in result["limitations"]]
+    return "\n".join(lines) + "\n"
+
+
+def cadastral_report(walk, line300, line) -> str:
+    published = {"Parelheiros": "79% (nov/2024)", "Marsilac": "31% (nov/2024)"}
+    lines = ["# Relatório SIGTP — acesso a ponto de ônibus cadastrado (dados reais, sem horários)", "",
+             f"Gerado em {datetime.now(timezone.utc).isoformat()}. Natureza: PROXY_DERIVADO. **Não é o A1** (exige partidas) nem o 11.2.1.", "",
+             f"Pontos: {walk['stops']} (GeoSampa); não encaixados na rede: {walk['stops_not_snapped']}. Rede: {walk['network_id']}.", "",
+             f"| Grupo | População avaliada | A pé pela rede ≤ {int(walk['threshold_m'])} m (A1C) | Linha reta ≤ {int(line['threshold_m'])} m | Linha reta ≤ 300 m (L1R) | L1 SPTrans publicado |",
+             "|---|---|---|---|---|---|"]
+    for w, a, b in zip(walk["groups"], line["groups"], line300["groups"]):
+        f = lambda v: "N/C" if v is None else f"{v:.1f} %".replace(".", ",")
+        lines.append(f"| {w['group']} | {w['denominator']:,.0f} | {f(w['value'])} | {f(a['value'])} | {f(b['value'])} | {published.get(w['group'], '—')} |".replace(",", "."))
+    lines += ["", "O L1R usa o centróide do setor censitário (IBGE 2022) e o cadastro atual de pontos; o L1 da SPTrans usa a grade de 200 m ponderada por população e a rede de nov/2024. A comparação é informativa e não pretende igualdade.", "",
+              "## Fontes", ""] + [f"- {s}" for s in walk["sources"]] + ["", "## Limitações", ""] + [f"- {x}" for x in walk["limitations"]]
     return "\n".join(lines) + "\n"
 
 
@@ -77,6 +95,11 @@ def main(argv=None):
     for a in ("--territory", "--zone-version", "--network-id", "--feed", "--date"):
         sc.add_argument(a, required=True)
     sc.add_argument("--fleet", type=int, required=True); sc.add_argument("--equity-weight", type=float, default=1.0)
+    ls = sub.add_parser("load-stops"); ls.add_argument("path"); ls.add_argument("--source-id", required=True)
+    ca = sub.add_parser("access-cadastral")
+    for a_ in ("--territory", "--zone-version", "--network-id", "--stops-source"):
+        ca.add_argument(a_, required=True)
+    ca.add_argument("--threshold", type=float, default=500); ca.add_argument("--report")
     ov = sub.add_parser("olhovivo-collect"); ov.add_argument("--source-id", required=True)
     na = sub.add_parser("actor-create"); na.add_argument("name"); na.add_argument("--role", required=True, choices=governance.ROLES)
     na.add_argument("--org")
@@ -123,6 +146,24 @@ def main(argv=None):
                                          feed_id=args.feed, service_date=args.date, fleet_max=args.fleet,
                                          equity_weight=args.equity_weight)
             out = {k: out[k] for k in ("label", "evidence_nature", "score", "allocation", "vehicles_used", "pareto_frontier", "limitations")}
+        elif args.cmd == "load-stops":
+            out = cadastral.load_reference_stops(args.path, source_id=args.source_id)
+        elif args.cmd == "access-cadastral":
+            with connection() as con:
+                con.execute("BEGIN IMMEDIATE")
+                walk = cadastral.evaluate(con, territory=args.territory, zone_version=args.zone_version, stops_source_id=args.stops_source,
+                                          threshold_m=args.threshold, mode="walk_network", network_id=args.network_id)
+                line300 = cadastral.evaluate(con, territory=args.territory, zone_version=args.zone_version,
+                                             stops_source_id=args.stops_source, threshold_m=300, mode="straight_line")
+                line = cadastral.evaluate(con, territory=args.territory, zone_version=args.zone_version,
+                                          stops_source_id=args.stops_source, threshold_m=args.threshold, mode="straight_line")
+                for r in (walk, line300, line):
+                    cadastral.persist(con, r)
+            if args.report:
+                Path(args.report).write_text(cadastral_report(walk, line300, line), encoding="utf-8")
+            out = {"walk": {g["group"]: g["value"] for g in walk["groups"]}, "straight_300m": {g["group"]: g["value"] for g in line300["groups"]},
+                   f"straight_{int(args.threshold)}m": {g["group"]: g["value"] for g in line["groups"]},
+                   "stops": walk["stops"], "stops_not_snapped": walk["stops_not_snapped"]}
         elif args.cmd == "olhovivo-collect":
             client = OlhoVivoClient()
             if client.status() == "BLOCKED_BY_CONFIGURATION":

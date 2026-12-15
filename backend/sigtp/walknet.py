@@ -21,6 +21,9 @@ from .etl import already_curated, finish_run, sha256_file, start_run, store_raw
 from .geo import haversine_m
 
 
+GRID_DEG = 0.001  # ≈ 111 m: cell of the spatial index used by WalkGraph.snap
+
+
 class WalkNetworkError(ValueError):
     pass
 
@@ -111,6 +114,7 @@ def load_walk_network(path, *, network_id: str, territory: str, version: str, so
 class WalkGraph:
     def __init__(self, con, network_id: str):
         self.network_id = network_id
+        self._grid = None
         self.nodes = {r["node_id"]: (r["lat"], r["lon"], r["component"]) for r in con.execute(
             "SELECT node_id, lat, lon, component FROM walk_nodes WHERE network_id=?", (network_id,))}
         if not self.nodes:
@@ -123,16 +127,21 @@ class WalkGraph:
                 self.adj[r["to_node"]].append((r["from_node"], r["length_m"]))
 
     def snap(self, lat: float, lon: float, tolerance_m: float) -> tuple[int, float] | None:
-        """Nearest node within tolerance (bounding-box prefilter, then haversine)."""
+        """Nearest node within tolerance, through a uniform grid index (cell ≈ 111 m): O(nodes in nearby cells)."""
+        if self._grid is None:
+            self._grid = defaultdict(list)
+            for node_id, (nlat, nlon, _) in self.nodes.items():
+                self._grid[(int(nlat // GRID_DEG), int(nlon // GRID_DEG))].append(node_id)
         dlat = tolerance_m / 111_000
         dlon = dlat / max(0.2, abs(cos(radians(lat))))
         best = None
-        for node_id, (nlat, nlon, _) in self.nodes.items():
-            if abs(nlat - lat) > dlat or abs(nlon - lon) > dlon:
-                continue
-            d = haversine_m(lat, lon, nlat, nlon)
-            if d <= tolerance_m and (best is None or d < best[1]):
-                best = (node_id, d)
+        for i in range(int((lat - dlat) // GRID_DEG), int((lat + dlat) // GRID_DEG) + 1):
+            for j in range(int((lon - dlon) // GRID_DEG), int((lon + dlon) // GRID_DEG) + 1):
+                for node_id in self._grid.get((i, j), ()):
+                    nlat, nlon, _ = self.nodes[node_id]
+                    d = haversine_m(lat, lon, nlat, nlon)
+                    if d <= tolerance_m and (best is None or d < best[1]):
+                        best = (node_id, d)
         return best
 
     def distances(self, sources: dict[int, float], cutoff_m: float) -> dict[int, float]:
