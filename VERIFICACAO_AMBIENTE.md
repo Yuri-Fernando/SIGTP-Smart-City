@@ -58,3 +58,18 @@ Mesmo ambiente (Windows 11, Python 3.10.8). Docker Desktop desligado (PostGIS n�
 | Backup manual | `python scripts/sigtp_cli.py backup` | cópia verificada em `runtime/backups/` |
 | UI Chromium 1280/375 px | `test_ui_playwright.py` | abas Operação e Acesso sem erro de console, sem requisição externa e sem rolagem horizontal; capturas `docs/images/acesso-*.png` |
 | Linux / Docker / CI | — | **não executados nesta revisão** |
+
+
+# Verificação da versão 0.7.0 — 15/12/2026
+
+| Checagem | Resultado |
+|---|---|
+| Acesso às fontes públicas | IBGE (FTP e API), GeoSampa (WFS) e OSM (Overpass, espelho `overpass.private.coffee`) responderam; Overpass principal e outros espelhos falharam (502/504/erro de banco) |
+| Portal SPTrans | páginas públicas acessíveis; **GTFS e Olho Vivo exigem cadastro de desenvolvedor**: não obtidos |
+| Download e validação | 7 arquivos com SHA-256 registrado; soma dos setores = total do distrito (11.424 e 152.665) |
+| ETL real | 6 execuções `CURATED`, 0 em quarentena (96 distritos, 506 setores, 267.066 nós, 1.261 pontos) |
+| Reprodutibilidade | `run_real_pipeline.py --fresh` do zero → números idênticos à rodada anterior |
+| Índice espacial | resultado igual à busca por força bruta em 240 consultas |
+| Resultados | A1C 73,65 % / 42,74 %; L1R 73,71 % / 41,12 % (Parelheiros / Marsilac); ver `docs/resultados/` |
+| Testes | **85 aprovados** (79 anteriores + 6 novos de dados reais/índice espacial) |
+| Linux / Docker / CI | não executados nesta revisão |

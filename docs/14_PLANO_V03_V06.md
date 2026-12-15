@@ -77,3 +77,18 @@ Só com série longitudinal real (≥ 12 meses recomendado). Baseline ingênuo e
 | v0.6 ML | Só harness de baselines; sem modelo (sem série real) | `forecast.py` |
 
 Detalhes: `docs/16_ENTREGAS_V03_V06.md`.
+
+
+## Atualização de 15/12/2026 — F7 (dados reais) parcial
+
+| Tarefa | Estado |
+|---|---|
+| 3.6 Território C03/C28 reais | **Feito** para os 96 distritos e 506 setores focais (IBGE Censo 2022) |
+| 4.2 Rede caminhável real | **Feita** para Parelheiros/Marsilac (OSM, 296 componentes; sem barreiras) |
+| 4.3 Acesso real | **Parcial**: A1C/L1R com cadastro de pontos; **A1** aguarda o GTFS |
+| Índice espacial do *snapping* | **Feito** (grade); PostGIS segue adiado |
+| 3.1 GTFS oficial / 3.5 Olho Vivo | **Bloqueado**: login de desenvolvedor da SPTrans (ação do autor) |
+| 3.3 Validador MobilityData | Pendente (depende do GTFS) |
+| Cidade inteira | Pendente: carga de ~100 mil setores e banco espacial |
+
+Detalhes e comandos: `docs/17_DADOS_REAIS.md`.

@@ -1,7 +1,7 @@
 tipo,id,nome,status,processos,classes_ou_persistencia,medida_ou_formula,observacao
 classe,C01,ÓrgãoGestor,NAO_IMPLEMENTADO,,—,,Sem adesão institucional; registrar quando houver órgão parceiro (v0.5)
 classe,C02,Operadora,PARCIAL,,agencies,,agency.txt do GTFS; vigência e vínculo C01 ausentes
-classe,C03,ZonaAnálise,IMPLEMENTADO,,zone_versions,,"Geometria GeoJSON, CRS, nível, versão, centróide e área; carga ETL com quarentena"
+classe,C03,ZonaAnálise,IMPLEMENTADO,,zone_versions,,"Zonas reais: 96 distritos e 506 setores (IBGE 2022), GeoJSON EPSG:4326 com versão e fonte"
 classe,C04,Linha,PARCIAL,,routes,,Linha por snapshot GTFS; vigência própria e status operacional ausentes
 classe,C05,Itinerário,IMPLEMENTADO,,itinerary_versions,,Variante = sentido + shape + sequência + regras de embarque; versão = snapshot
 classe,C06,PontoParada,PARCIAL,,stops,,location_type/parent_station; status e vigência próprios ausentes
@@ -26,7 +26,7 @@ classe,C24,Evidência,IMPLEMENTADO,,evidences,,"Um proprietário por evidência,
 classe,C25,ModeloViagem,IMPLEMENTADO,,trip_models,,"Trip GTFS recorrente, segundos de serviço"
 classe,C26,HorárioProgramadoParada,IMPLEMENTADO,,scheduled_stop_times,,Por ocorrência C07; exato/aproximado/não fornecido
 classe,C27,PassagemObservadaParada,IMPLEMENTADO,,observed_stop_passages,,FK para C07 do itinerário correto (gatilho)
-classe,C28,PopulaçãoEstrato,IMPLEMENTADO,,population_strata,,"Dimensão/categoria, não alocável, método de alocação; estratos não somados"
+classe,C28,PopulaçãoEstrato,IMPLEMENTADO,,population_strata,,"Estratos reais de total, sexo e idade do Censo 2022; resíduos derivados e explícitos"
 classe,C29,SegmentoCaminhável,IMPLEMENTADO,,walk_segments,,"Comprimento em metros, sentido, barreira excluída do roteamento"
 classe,C30,IndicadorFonte,IMPLEMENTADO,,indicator_result_sources,,N:N resultado–fonte com papel
 classe,C31,ExceçãoCalendário,IMPLEMENTADO,,calendar_dates,,Adição/remoção aplicadas antes de gerar C09
@@ -34,7 +34,7 @@ classe,C32,AtorResponsável,IMPLEMENTADO,,actors + api_keys,,"Perfis do Word 4.1
 classe,C33,MediçãoCusto,NAO_IMPLEMENTADO,,—,,Tarifa publicada ≠ custo domiciliar; fonte condicional
 classe,C34,EventoSegurança,NAO_IMPLEMENTADO,,—,,Fonte oficial georreferenciada condicional
 pergunta,Q01,Linhas/sentidos por bairro e faixa?,PARCIAL,"P02,P03","C03-C09,C25,C26,C31",Oferta vigente por interseção territorial e partidas elegíveis.,PARCIAL: oferta por data/faixa (C09/C26) e zonas C03; interseção polígono–parada por zona ainda não exposta
-pergunta,Q02,Moradores com acesso a pé?,IMPLEMENTADO_DEMO,"P01,P02,P03,P06","C03,C06,C07,C09,C17,C21,C23,C25,C26,C28,C29","A1; 500 m caminháveis, população sem duplicidade.",IMPLEMENTADO_DEMO: A1 por rede caminhável (C17/C21/C29/C28) com território e rede sintéticos; dados reais na carga v0.3
+pergunta,Q02,Moradores com acesso a pé?,PARCIAL,"P01,P02,P03,P06","C03,C06,C07,C09,C17,C21,C23,C25,C26,C28,C29","A1; 500 m caminháveis, população sem duplicidade.",PARCIAL: A1C/L1R reais em Parelheiros e Marsilac (rede OSM + Censo 2022 + cadastro de pontos); A1 aguarda o GTFS
 pergunta,Q03,Zonas com menor oferta/frequência?,IMPLEMENTADO_DEMO,"P03,P06","C03,C06,C09,C17,C25,C26,C27,C28",A2/A5; planejado separado de observado.,IMPLEMENTADO_DEMO: A2 por janela e A5 programado/observado; demo sintética
 pergunta,Q04,"Viagens concluídas, canceladas ou indeterminadas?",IMPLEMENTADO_DEMO,"P03,P04,P05","C09,C11,C19,C25,C31",O1/Q2; uma instância por data; ausência ≠ cancelamento.,IMPLEMENTADO_DEMO: O1/Q2 por data de serviço; dados de execução apenas sintéticos
 pergunta,Q05,Linhas com maior atraso de partida?,IMPLEMENTADO_DEMO,"P04,P05,P06","C04,C09,C11,C25","O2 e P50/P90 do atraso em minutos, tolerância definida.",IMPLEMENTADO_DEMO: O2 e P50/P90 do atraso; tolerância é parâmetro de demonstração não aprovado
