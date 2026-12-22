@@ -11,7 +11,7 @@
 [![license](https://img.shields.io/badge/license-MIT-4a5563)](LICENSE)
 
 <p align="center">
-  <a href="docs/images/acesso-desktop.png"><img src="docs/images/acesso-desktop.png" width="100%" alt="Aba Acesso e cenários do SIGTP: A1 pela rede caminhável comparado à linha reta, A2, A3, mapa de zonas alcançadas a pé com barreira, sensibilidade, métricas operacionais e cenário de frota"></a>
+  <a href="docs/images/acesso-desktop.png"><img src="docs/images/acesso-desktop-tela.png" width="100%" alt="Aba Acesso e cenários do SIGTP: A1 pela rede caminhável comparado à linha reta, A2, A3, mapa de zonas alcançadas a pé com barreira, sensibilidade, métricas operacionais e cenário de frota"></a>
   <br>
   <sub>Aba “Acesso e cenários” (v0.4–v0.6) em Chromium a 1280 px. Território, população, rede e operação são <b>inteiramente sintéticos</b>.</sub>
 </p>
@@ -413,21 +413,21 @@ Execução local de 01–02/12/2026 (Windows 11, Python 3.10.8). Os valores oper
 ## 🖼️ Evidências
 
 <p align="center">
-  <a href="docs/images/operacao-desktop.png"><img src="docs/images/operacao-desktop.png" width="100%" alt="Aba Operação: viagens datadas, linha do tempo e itinerário"></a>
+  <a href="docs/images/operacao-desktop.png"><img src="docs/images/operacao-desktop-tela.png" width="100%" alt="Aba Operação: viagens datadas, linha do tempo e itinerário"></a>
   <br>
   <sub>Aba Operação a 1280 px: viagens datadas, linha do tempo e itinerário. Dados sintéticos.</sub>
 </p>
 
 <p align="center">
-  <a href="docs/images/acesso-mobile.png"><img src="docs/images/acesso-mobile.png" width="49%" alt="Aba Acesso a 375 px"></a>
-  <a href="docs/images/operacao-mobile.png"><img src="docs/images/operacao-mobile.png" width="49%" alt="Aba Operação a 375 px"></a>
+  <a href="docs/images/acesso-mobile.png"><img src="docs/images/acesso-mobile-tela.png" width="32%" alt="Aba Acesso a 375 px"></a>
+  <a href="docs/images/operacao-mobile.png"><img src="docs/images/operacao-mobile-tela.png" width="32%" alt="Aba Operação a 375 px"></a>
   <br>
-  <sub>Abas Acesso e Operação a 375 px. Dados sintéticos.</sub>
+  <sub>Abas Acesso e Operação a 375 px. Dados sintéticos. Clique para ver a página inteira.</sub>
 </p>
 
 <p align="center">
-  <a href="docs/images/programacao-desktop.png"><img src="docs/images/programacao-desktop.png" width="49%" alt="Aba Programação GTFS da v0.2.0"></a>
-  <a href="docs/images/laboratorio-desktop.png"><img src="docs/images/laboratorio-desktop.png" width="49%" alt="Laboratório espacial da v0.2.0"></a>
+  <a href="docs/images/programacao-desktop.png"><img src="docs/images/programacao-desktop-tela.png" width="49%" alt="Aba Programação GTFS da v0.2.0"></a>
+  <a href="docs/images/laboratorio-desktop.png"><img src="docs/images/laboratorio-desktop-tela.png" width="49%" alt="Laboratório espacial da v0.2.0"></a>
   <br>
   <sub>Programação GTFS e laboratório espacial da v0.2.0 a 1280 px. Dados sintéticos.</sub>
 </p>
