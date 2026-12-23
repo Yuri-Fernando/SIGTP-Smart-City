@@ -165,14 +165,20 @@ flowchart LR
 ### Pipeline de dados e cálculo
 
 ```mermaid
-flowchart LR
-    S["Fonte local<br/>ZIP · GeoJSON · CSV"] --> R["Snapshot<br/>SHA-256"] --> V{"Validação"}
-    V -->|"bloqueante"| Q["Quarentena"]
-    V -->|"ok"| C["Curadoria<br/>+ manifest"]
-    C --> G["GTFS e viagens<br/>C05–C27"]
-    C --> T["Território e rede<br/>C03 · C21 · C28 · C29"]
-    G & T --> I["Indicadores<br/>A1–A5 · O1–O4 · Q1 · Q3"]
-    I --> D["Apoio à decisão<br/>cenários · previsão"]
+flowchart TB
+    subgraph R1["Entrada validada"]
+        direction LR
+        S["Fonte local<br/>ZIP · GeoJSON · CSV"] --> R["Snapshot<br/>SHA-256"] --> V{"Validação"}
+        V -->|"bloqueante"| Q["Quarentena"]
+        V -->|"ok"| C["Curadoria<br/>+ manifest"]
+    end
+    subgraph R2["Análise"]
+        direction LR
+        G["GTFS e viagens<br/>C05–C27"] --> I["Indicadores<br/>A1–A5 · O1–O4 · Q1 · Q3"]
+        T["Território e rede<br/>C03 · C21 · C28 · C29"] --> I
+        I --> D["Apoio à decisão<br/>cenários · previsão"]
+    end
+    R1 -->|"dados curados"| R2
 ```
 
 | Etapa | Códigos | Detalhe |
@@ -345,13 +351,18 @@ Detalhamento por item do plano: [docs/16_ENTREGAS_V03_V06.md](docs/16_ENTREGAS_V
 ## 🧪 Desenvolvimento Experimental
 
 ```mermaid
-flowchart LR
-    e0["Entrega 0<br/>auditoria · 29 testes"] --> e1["Entrega 1<br/>C07/C09/C11 · 61 testes"]
-    e1 --> v3["v0.3<br/>ETL · território · Olho Vivo"]
-    v3 --> v4["v0.4<br/>rede · A1–A3 · métricas"]
-    v4 --> v5["v0.5<br/>governança"]
-    v5 --> v6["v0.6<br/>simulação · previsão"]
-    v6 --> fim["85 testes<br/>dados reais v0.7"]
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        e0["Entrega 0<br/>auditoria · 29 testes"] --> e1["Entrega 1<br/>C07/C09/C11 · 61 testes"] --> v3["v0.3<br/>ETL · território · Olho Vivo"] --> v4["v0.4<br/>rede · A1–A3 · métricas"]
+    end
+    subgraph R2[" "]
+        direction LR
+        v5["v0.5<br/>governança"] --> v6["v0.6<br/>simulação · previsão"] --> fim["85 testes<br/>dados reais v0.7"]
+    end
+    R1 --> R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 Ao fim da v0.7: 85 testes, migração do banco real 0001→0006, dados reais de dois distritos reproduzidos do zero, capturas em Chromium e documentação.
@@ -625,7 +636,7 @@ SIGTP-Smart-City/
 │   │   ├── migrations/     # 0001–0005 (baseline, domínio, ETL, rede/acesso, governança)
 │   │   ├── api*.py         # api, api_v2, api_analytics, api_gov
 │   │   ├── gtfs.py · itinerary.py · materialize.py · execution.py  # v0.2.1
-│   │   ├── etl.py · territory.py · olhovivo.py    # v0.3
+│   │   ├── etl.py · territory.py · olhovivo.py  # v0.3
 │   │   ├── walknet.py · access.py · opsmetrics.py  # v0.4
 │   │   ├── governance.py · scenario.py · forecast.py  # v0.5 e v0.6
 │   │   └── indicators.py · catalog.py · migrate.py · db.py · seed.py  # base comum
