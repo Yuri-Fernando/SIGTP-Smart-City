@@ -451,11 +451,8 @@ Execução local de 01–02/12/2026 (Windows 11, Python 3.10.8). Os valores oper
 ## 🔭 Visão de Longo Prazo
 
 ```mermaid
-flowchart TB
-    atual["v0.7.0 (atual)<br/>IBGE · GeoSampa · OSM em 2 distritos"] --> carga["Carga real restante<br/>GTFS SPTrans · Olho Vivo"]
-    carga --> a1["A1 real por distrito<br/>comparado ao IPTC"]
-    a1 --> escala["PostGIS e AVL<br/>com map matching"]
-    escala --> serie["Série longitudinal<br/>modelos e cenários"]
+flowchart LR
+    atual["v0.7.0 (atual)<br/>IBGE · GeoSampa · OSM em 2 distritos"] --> carga["Carga real restante<br/>GTFS SPTrans · Olho Vivo"] --> a1["A1 real por distrito<br/>comparado ao IPTC"] --> escala["PostGIS e AVL<br/>com map matching"] --> serie["Série longitudinal<br/>modelos e cenários"]
 ```
 
 | Etapa | Detalhe |
@@ -622,27 +619,29 @@ No painel: na aba **Operação v0.2**, consulte 01/12/2026, em que a viagem notu
 ## 📁 Estrutura do repositório
 
 ```text
-backend/
-  sigtp/
-    migrations/         0001–0005 (baseline, domínio, ETL, rede/acesso, governança)
-    api.py · api_v2.py · api_analytics.py · api_gov.py
-    gtfs.py · itinerary.py · timeutil.py · materialize.py · execution.py      (v0.2.1)
-    etl.py · territory.py · olhovivo.py                                       (v0.3)
-    walknet.py · access.py · opsmetrics.py                                    (v0.4)
-    governance.py                                                             (v0.5)
-    scenario.py · forecast.py                                                 (v0.6)
-    indicators.py · catalog.py · migrate.py · db.py · seed.py · schedule.py · geo.py
-  tests/                85 testes
-frontend/               painel (app.js, schedule.js, operations.js, analytics.js) e Leaflet local
-datasets/
-  demo/ · demo_v02/ · demo_v04/   demonstrações sintéticas determinísticas
-  observed/                       indicadores SPTrans transcritos
-  manifests/                      catálogo de fontes
-docs/                   spec, métodos, auditoria, ADRs, dicionário, plano, entregas, imagens
-scripts/                demos, importação, materialização, ingestão, CLI, matriz
+SIGTP-Smart-City/
+├── backend/
+│   ├── sigtp/
+│   │   ├── migrations/     # 0001–0005 (baseline, domínio, ETL, rede/acesso, governança)
+│   │   ├── api*.py         # api, api_v2, api_analytics, api_gov
+│   │   ├── gtfs.py · itinerary.py · materialize.py · execution.py  # v0.2.1
+│   │   ├── etl.py · territory.py · olhovivo.py    # v0.3
+│   │   ├── walknet.py · access.py · opsmetrics.py  # v0.4
+│   │   ├── governance.py · scenario.py · forecast.py  # v0.5 e v0.6
+│   │   └── indicators.py · catalog.py · migrate.py · db.py · seed.py  # base comum
+│   └── tests/              # 85 testes
+├── frontend/               # painel web e Leaflet local
+├── datasets/
+│   ├── demo*/              # demonstrações sintéticas determinísticas
+│   ├── observed/           # indicadores SPTrans transcritos
+│   └── manifests/          # catálogo de fontes
+├── scripts/                # demos, importação, materialização, ingestão, CLI, matriz
+├── docs/                   # spec, métodos, auditoria, ADRs, dicionário, plano, imagens
+├── .github/workflows/      # CI
+└── compose.yaml · Dockerfile · Makefile · pytest.ini · CHANGELOG.md · LICENSE
 ```
 
-Não versionados: `runtime/` (banco, backups, snapshots raw e manifests), feeds de terceiros, segredos (`.env`, tokens), o documento acadêmico em Word e as notas de trabalho locais do autor.
+Não versionado (ver [`.gitignore`](.gitignore)): `runtime/` (banco, backups, snapshots raw e manifests), feeds de terceiros, segredos (`.env`, tokens), o documento acadêmico em Word e as notas de trabalho locais do autor.
 
 ---
 
